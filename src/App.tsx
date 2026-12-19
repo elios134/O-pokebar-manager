@@ -33,7 +33,7 @@ function App() {
           <Route path="/mes-conges" element={<Protege><MesConges /></Protege>} />
           <Route path="/mes-documents" element={<Protege><MesDocuments /></Protege>} />
           <Route path="/taches" element={<Protege><Taches /></Protege>} />
-          <Route path="/impression" element={<Protege><Impression /></Protege>} />
+          <Route path="/impression" element={<Protege admin><Impression /></Protege>} />
           <Route path="/cuisine" element={<Protege cuisine><Cuisine /></Protege>} />
           <Route path="/cuisine/registre" element={<Protege cuisine><Registre /></Protege>} />
           <Route path="/mes-acomptes" element={<Protege><MesAcomptes /></Protege>} />

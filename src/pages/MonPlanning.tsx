@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type FullCalendar from '@fullcalendar/react'
-import { useNavigate } from 'react-router-dom'
 import type { EventSourceFuncArg, EventInput } from '@fullcalendar/core'
 import Calendrier from '../components/Calendrier'
 import CarteChecklists from '../components/checklists/CarteChecklists'
@@ -12,7 +11,7 @@ import { useAuth } from '../auth/AuthContext'
 import { supabase } from '../lib/supabase'
 import { CHAMPS_CONGE, CHAMPS_HORAIRE, type Conge, type Horaire } from '../lib/types'
 import { couleurDe } from '../lib/couleurs'
-import { debutSemaine, dureeHeures, formatHeures, formatJour, heureLocale, jourLocal, jourSuivant, textePause, lienImpression } from '../lib/dates'
+import { debutSemaine, dureeHeures, formatHeures, formatJour, heureLocale, jourLocal, jourSuivant, textePause } from '../lib/dates'
 import { garder, relire, texteQuand } from '../lib/horsLigne'
 import { arretEnConge, estArret, type ArretMaladie } from '../lib/rh'
 
@@ -115,7 +114,6 @@ export default function MonPlanning() {
     })
   }
   const calendrier = useRef<FullCalendar>(null)
-  const naviguer = useNavigate()
   const [equipe, setEquipe] = useState(false)
 
   const chargerEvenements = useCallback(
@@ -202,29 +200,13 @@ export default function MonPlanning() {
     <Gabarit
       titre="Mon planning"
       actions={
-        <>
-          <button
-            type="button"
-            onClick={() => setEquipe(true)}
-            className="flex h-11 items-center rounded-xl bg-marque px-4 font-bold text-white hover:bg-marque-fonce"
-          >
-            Voir l'équipe du jour
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const api = calendrier.current?.getApi()
-              naviguer(
-                lienImpression(api?.getDate() ?? new Date(), {
-                  periode: api?.view.type === 'dayGridMonth' ? 'mois' : 'semaine',
-                }),
-              )
-            }}
-            className="flex h-11 items-center rounded-xl border border-[#C9CCD4] bg-white px-4 font-semibold hover:bg-fond"
-          >
-            Exporter en PDF
-          </button>
-        </>
+        <button
+          type="button"
+          onClick={() => setEquipe(true)}
+          className="flex h-11 items-center rounded-xl bg-marque px-4 font-bold text-white hover:bg-marque-fonce"
+        >
+          Voir l'équipe du jour
+        </button>
       }
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
