@@ -101,7 +101,7 @@ export default function FenetreAgenda({ onFermer }: { onFermer: () => void }) {
             ) : (
               <>
                 <section aria-label="Avec Google Agenda" className="flex flex-col gap-2 rounded-[20px] bg-fond p-3.5">
-                  <h3 className="text-[15px] font-bold">1. Avec votre compte Google (gratuit)</h3>
+                  <h3 className="text-[15px] font-bold">Avec votre compte Google (gratuit)</h3>
                   <p className="text-xs text-gris">
                     Marche aussi avec l'appli Calendrier Samsung : ensuite, dans Calendrier, menu ☰ → Gérer les
                     calendriers → activez « O'pokebar » sous votre compte Google.
@@ -118,24 +118,6 @@ export default function FenetreAgenda({ onFermer }: { onFermer: () => void }) {
                     Si la page Google s'affiche mal sur le téléphone : copiez le lien ci-dessous et, sur un ordinateur,
                     ouvrez Google Agenda → Autres agendas « + » → À partir de l'URL.
                   </p>
-                </section>
-                <section aria-label="Avec ICSx⁵" className="flex flex-col gap-2 rounded-[20px] bg-fond p-3.5">
-                  <h3 className="text-[15px] font-bold">2. Avec l'appli ICSx⁵</h3>
-                  <p className="text-xs text-gris">
-                    Tout se fait sur le téléphone, sans compte Google.{' '}
-                    <a
-                      href="https://play.google.com/store/apps/details?id=at.bitfire.icsdroid"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-semibold text-encre underline"
-                    >
-                      Installez ICSx⁵
-                    </a>
-                    , puis :
-                  </p>
-                  <a href={webcal} className={`${gros} border border-ligne-forte bg-carte text-encre hover:bg-doux`}>
-                    Ouvrir dans ICSx⁵
-                  </a>
                 </section>
                 <a href={`${https}&telecharger=1`} className="text-center text-sm font-semibold text-marque-texte">
                   Ou télécharger le fichier (une seule fois, sans mise à jour)

@@ -89,7 +89,7 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
   await f.getByRole('tab', { name: 'Android / Samsung' }).click()
   const google = await f.getByRole('link', { name: 'Ajouter via Google Agenda' }).getAttribute('href')
   verif('agenda : lien Google Agenda (https direct)', google === `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(lien1.replace('webcal:', 'http:'))}`)
-  verif('agenda : ICSx⁵ et fichier à télécharger', (await f.getByRole('link', { name: 'Ouvrir dans ICSx⁵' }).getAttribute('href')) === lien1
+  verif('agenda : fichier à télécharger, plus d’ICSx⁵', (await f.getByText(/ICSx/).count()) === 0
     && (await f.getByRole('link', { name: /télécharger le fichier/ }).getAttribute('href')) === lien1.replace('webcal:', 'http:') + '&telecharger=1')
   await f.getByRole('tab', { name: 'iPhone / iPad' }).click()
   page.once('dialog', (d) => d.accept())
