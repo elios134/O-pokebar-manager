@@ -79,14 +79,14 @@ export default function AdminAcomptes() {
         <button
           type="button"
           onClick={() => setAjout(true)}
-          className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce sm:text-[15px]"
+          className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce sm:text-[15px]"
         >
           <IconePlus />
           Ajouter un acompte
         </button>
       }
     >
-      <div role="tablist" className="mb-4 flex w-fit gap-1 rounded-xl bg-[#E8E9EE] p-1">
+      <div role="tablist" className="mb-4 flex w-fit gap-1 rounded-xl bg-ligne p-1">
         {(
           [
             ['en_attente', `En attente${nbAttente ? ` (${nbAttente})` : ''}`],
@@ -99,7 +99,7 @@ export default function AdminAcomptes() {
             aria-selected={onglet === id}
             onClick={() => setOnglet(id)}
             className={`h-10 rounded-lg px-4 text-sm ${
-              onglet === id ? 'bg-white font-bold shadow-sm' : 'font-semibold text-[#4A5060]'
+              onglet === id ? 'bg-carte font-bold shadow-sm' : 'font-semibold text-gris'
             }`}
           >
             {texte}
@@ -111,7 +111,7 @@ export default function AdminAcomptes() {
         <p
           role={message.type === 'erreur' ? 'alert' : 'status'}
           className={`mb-4 rounded-lg px-3 py-2 text-sm ${
-            message.type === 'erreur' ? 'bg-red-50 text-red-800' : 'bg-[#DDF5E6] text-[#145C32]'
+            message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'
           }`}
         >
           {message.texte}
@@ -121,7 +121,7 @@ export default function AdminAcomptes() {
       {acomptes === null ? (
         <p className="text-gris">Chargement…</p>
       ) : visibles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+        <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
           {onglet === 'en_attente' ? 'Aucune demande en attente.' : 'Aucune demande traitée pour le moment.'}
         </div>
       ) : (
@@ -189,7 +189,7 @@ function CarteAcompte({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-ligne bg-white p-4">
+    <li className="flex flex-col gap-3 rounded-2xl border border-ligne bg-carte p-4">
       <div className="flex items-center gap-3">
         <div
           className="flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
@@ -214,7 +214,7 @@ function CarteAcompte({
       {c.statut === 'en_attente' ? (
         <>
           {dejaCeMois > 0 && (
-            <p className="rounded-lg bg-[#FFF1C2] px-3 py-2 text-sm text-[#6B4E00]">
+            <p className="rounded-lg bg-attention-doux px-3 py-2 text-sm text-attention-texte">
               Déjà {euros(dejaCeMois)} d'acompte accordé ce mois-ci.
             </p>
           )}
@@ -233,7 +233,7 @@ function CarteAcompte({
               type="button"
               disabled={envoi}
               onClick={() => void agir('refuse')}
-              className="h-11 rounded-xl border border-[#F1B4B4] font-bold text-[#9B1C1C] hover:bg-red-50 disabled:opacity-60"
+              className="h-11 rounded-xl border border-alerte-bord font-bold text-alerte-texte hover:bg-alerte-doux disabled:opacity-60"
             >
               Refuser
             </button>
@@ -241,7 +241,7 @@ function CarteAcompte({
               type="button"
               disabled={envoi}
               onClick={() => void agir('accepte')}
-              className="h-11 rounded-xl bg-[#1F7A45] font-bold text-white hover:bg-[#145C32] disabled:opacity-60"
+              className="h-11 rounded-xl bg-ok font-bold text-sur-marque hover:bg-ok-fonce disabled:opacity-60"
             >
               Accepter
             </button>
@@ -254,7 +254,7 @@ function CarteAcompte({
             type="button"
             disabled={envoi}
             onClick={() => void agir('en_attente')}
-            className="ml-auto h-9 rounded-lg px-2 text-sm font-semibold text-marque-fonce hover:bg-marque-doux"
+            className="ml-auto h-9 rounded-lg px-2 text-sm font-semibold text-marque-texte hover:bg-marque-doux"
           >
             Remettre en attente
           </button>

@@ -39,7 +39,7 @@ export default function Cuisine() {
       actions={
         <Link
           to="/cuisine/registre"
-          className="flex h-11 items-center rounded-xl border border-[#C9CCD4] bg-white px-4 text-sm font-semibold text-encre hover:bg-fond"
+          className="flex h-11 items-center rounded-xl border border-ligne-forte bg-carte px-4 text-sm font-semibold text-encre hover:bg-fond"
         >
           Registre PDF
         </Link>

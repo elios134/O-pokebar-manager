@@ -99,7 +99,7 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
       <button
         type="button"
         onClick={() => setSaisie(true)}
-        className="mb-4 flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce sm:text-[15px]"
+        className="mb-4 flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce sm:text-[15px]"
       >
         <IconePlus />
         Saisir un arrêt
@@ -109,7 +109,7 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
       {arrets === null ? (
         <p className="text-gris">Chargement…</p>
       ) : arrets.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+        <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
           Aucun arrêt maladie.
         </div>
       ) : (
@@ -121,7 +121,7 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
             return (
               <li
                 key={a.id}
-                className={`flex gap-3 rounded-2xl border bg-white p-4 ${a.recu_le ? 'border-ligne' : 'border-[#F1B4B4]'}`}
+                className={`flex gap-3 rounded-2xl border bg-carte p-4 ${a.recu_le ? 'border-ligne' : 'border-alerte-bord'}`}
               >
                 {lien && !estPdf(a.photo!) ? (
                   <a
@@ -138,7 +138,7 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
                     href={lien}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-marque-doux text-sm font-extrabold text-marque-fonce"
+                    className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-marque-doux text-sm font-extrabold text-marque-texte"
                   >
                     PDF
                   </a>
@@ -151,11 +151,11 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="mr-auto font-extrabold">{nomDe(a.employe_id)}</span>
                     {a.recu_le ? (
-                      <span className="rounded-full bg-[#DDF5E6] px-2.5 py-1 text-xs font-bold text-[#145C32]">
+                      <span className="rounded-full bg-ok-doux px-2.5 py-1 text-xs font-bold text-ok-texte">
                         Reçu le {fmtJour.format(new Date(a.recu_le))}
                       </span>
                     ) : (
-                      <span className="rounded-full bg-[#FFF1C2] px-2.5 py-1 text-xs font-bold text-[#6B4E00]">
+                      <span className="rounded-full bg-attention-doux px-2.5 py-1 text-xs font-bold text-attention-texte">
                         À recevoir
                       </span>
                     )}
@@ -172,7 +172,7 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
                     <button
                       type="button"
                       onClick={() => void retirer(a)}
-                      className="w-fit text-left text-sm font-bold text-[#9B1C1C]"
+                      className="w-fit text-left text-sm font-bold text-alerte-texte"
                     >
                       {n} horaire{n > 1 ? 's' : ''} prévu{n > 1 ? 's' : ''} pendant l'arrêt · Retirer du planning
                     </button>
@@ -182,7 +182,7 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
                       <button
                         type="button"
                         onClick={() => void marquerRecu(a, false)}
-                        className="h-10 rounded-lg px-2 text-sm font-semibold text-marque-fonce hover:bg-marque-doux"
+                        className="h-10 rounded-lg px-2 text-sm font-semibold text-marque-texte hover:bg-marque-doux"
                       >
                         Remettre « à recevoir »
                       </button>
@@ -190,7 +190,7 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
                       <button
                         type="button"
                         onClick={() => void marquerRecu(a, true)}
-                        className="h-10 rounded-lg bg-[#1F7A45] px-3 text-sm font-bold text-white hover:bg-[#145C32]"
+                        className="h-10 rounded-lg bg-ok px-3 text-sm font-bold text-sur-marque hover:bg-ok-fonce"
                       >
                         Arrêt reçu
                       </button>
@@ -198,7 +198,7 @@ export default function OngletArretsAdmin({ profils }: { profils: Profil[] }) {
                     <button
                       type="button"
                       onClick={() => void supprimer(a)}
-                      className="ml-auto h-10 rounded-lg px-2 text-sm font-semibold text-[#9B1C1C] hover:bg-red-50"
+                      className="ml-auto h-10 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
                     >
                       Supprimer
                     </button>

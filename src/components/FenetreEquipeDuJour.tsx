@@ -75,7 +75,7 @@ export default function FenetreEquipeDuJour({ onFermer }: { onFermer: () => void
         </p>
       ) : (
         <>
-          <div role="tablist" aria-label="Jour" className="mb-2 flex gap-1 rounded-xl bg-[#E8E9EE] p-1">
+          <div role="tablist" aria-label="Jour" className="mb-2 flex gap-1 rounded-xl bg-ligne p-1">
             {[
               { id: aujourdhui, texte: "Aujourd'hui" },
               { id: demain, texte: 'Demain' },
@@ -86,7 +86,7 @@ export default function FenetreEquipeDuJour({ onFermer }: { onFermer: () => void
                 role="tab"
                 aria-selected={jour === o.id}
                 onClick={() => setJour(o.id)}
-                className={`h-10 flex-1 rounded-lg text-sm ${jour === o.id ? 'bg-white font-bold shadow-sm' : 'font-semibold text-[#4A5060]'}`}
+                className={`h-10 flex-1 rounded-lg text-sm ${jour === o.id ? 'bg-carte font-bold shadow-sm' : 'font-semibold text-gris'}`}
               >
                 {o.texte}
               </button>
@@ -95,22 +95,22 @@ export default function FenetreEquipeDuJour({ onFermer }: { onFermer: () => void
           <p className="mb-4 text-center text-sm text-gris first-letter:uppercase">{fmtJour.format(dateDuJour(jour))}</p>
 
           {!enLigne ? (
-            <p className="rounded-lg bg-[#FFF1C2] px-3 py-3 text-sm text-[#6B4E00]">
+            <p className="rounded-lg bg-attention-doux px-3 py-3 text-sm text-attention-texte">
               Pas de connexion internet : impossible de voir l'équipe pour le moment.
             </p>
           ) : presents === undefined ? (
             <p className="text-gris">Chargement…</p>
           ) : presents === 'repos' ? (
-            <p className="rounded-2xl border border-dashed border-[#C9CCD4] p-6 text-center text-gris">
+            <p className="rounded-2xl border border-dashed border-ligne-forte p-6 text-center text-gris">
               Vous ne travaillez pas {jour === aujourdhui ? "aujourd'hui" : 'demain'}. L'équipe n'est visible que les jours où
               vous travaillez.
             </p>
           ) : presents === null ? (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
               Impossible de charger l'équipe. Réessayez.
             </p>
           ) : presents.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-[#C9CCD4] p-6 text-center text-gris">
+            <p className="rounded-2xl border border-dashed border-ligne-forte p-6 text-center text-gris">
               Personne de l'équipe ne travaille ce jour-là.
             </p>
           ) : (

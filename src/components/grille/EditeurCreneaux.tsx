@@ -48,7 +48,7 @@ export default function EditeurCreneaux({
             <button
               type="button"
               onClick={() => onChange(valeur.filter((_, j) => j !== i))}
-              className="mt-2 text-sm font-semibold text-[#9B1C1C] hover:underline"
+              className="mt-2 text-sm font-semibold text-alerte-texte hover:underline"
             >
               Retirer ce créneau
             </button>
@@ -59,7 +59,7 @@ export default function EditeurCreneaux({
         <button
           type="button"
           onClick={() => onChange([...valeur, avecNote ? { ...NOUVEAU_SOIR, note: '' } : NOUVEAU_SOIR])}
-          className="h-11 rounded-lg border border-dashed border-[#9AA0AC] bg-white text-sm font-semibold text-marque-fonce hover:bg-marque-doux"
+          className="h-11 rounded-lg border border-dashed border-gris-clair bg-carte text-sm font-semibold text-marque-texte hover:bg-marque-doux"
         >
           + Ajouter un 2e créneau (coupure)
         </button>

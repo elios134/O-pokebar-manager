@@ -36,7 +36,7 @@ export default function SemaineType({
   }
 
   return (
-    <section aria-label={`Semaine type de ${prenom}`} className="flex flex-col gap-3 rounded-2xl border border-ligne bg-white p-4">
+    <section aria-label={`Semaine type de ${prenom}`} className="flex flex-col gap-3 rounded-2xl border border-ligne bg-carte p-4">
       <div>
         <h2 className="text-[17px] font-extrabold">Semaine type de {prenom}</h2>
         <p className="mt-1 text-[13px] text-gris">
@@ -59,7 +59,7 @@ export default function SemaineType({
               style={
                 c
                   ? { background: c.fond, color: c.texte, borderColor: c.lisere }
-                  : { background: j.length ? '#F4F5F7' : '#FFFFFF', color: j.length ? '#16181D' : '#9AA0AC', borderColor: '#E3E5EA' }
+                  : { background: j.length ? 'var(--c-doux)' : 'var(--c-carte)', color: j.length ? 'var(--c-encre)' : 'var(--c-gris-clair)', borderColor: 'var(--c-ligne)' }
               }
             >
               <span className="text-[10px] font-bold text-gris uppercase">{JOURS[i]}</span>
@@ -77,7 +77,7 @@ export default function SemaineType({
         type="button"
         disabled={vide}
         onClick={() => onAppliquer(false)}
-        className="h-12 rounded-xl bg-marque px-4 font-bold text-white hover:bg-marque-fonce disabled:opacity-50"
+        className="h-12 rounded-xl bg-marque px-4 font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
       >
         {mois ? 'Appliquer à tout le mois' : 'Appliquer à cette semaine'}
       </button>
@@ -85,7 +85,7 @@ export default function SemaineType({
         type="button"
         disabled={vide}
         onClick={() => onAppliquer(true)}
-        className="h-11 rounded-xl border border-[#C9CCD4] bg-white px-4 font-bold hover:bg-fond disabled:opacity-50"
+        className="h-11 rounded-xl border border-ligne-forte bg-carte px-4 font-bold hover:bg-fond disabled:opacity-50"
       >
         Seulement les jours vides
       </button>

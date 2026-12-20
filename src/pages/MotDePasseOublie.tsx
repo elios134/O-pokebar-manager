@@ -27,14 +27,14 @@ export default function MotDePasseOublie() {
     <PageAccueilSimple titre="Mot de passe oublié">
       {envoye ? (
         <div className="flex flex-col gap-4">
-          <p role="status" className="rounded-lg bg-[#DDF5E6] px-3 py-2 text-sm text-[#145C32]">
+          <p role="status" className="rounded-lg bg-ok-doux px-3 py-2 text-sm text-ok-texte">
             Si un compte existe avec cet email, vous allez recevoir un lien pour choisir un nouveau mot de passe.
           </p>
           <p className="text-sm text-gris">
             Rien reçu après quelques minutes ? Regardez dans les spams, ou demandez à votre responsable de vous donner un
             nouveau mot de passe.
           </p>
-          <Link to="/connexion" className="font-semibold text-marque-fonce hover:underline">
+          <Link to="/connexion" className="font-semibold text-marque-texte hover:underline">
             ← Retour à la connexion
           </Link>
         </div>
@@ -53,14 +53,14 @@ export default function MotDePasseOublie() {
             />
           </label>
           {erreur && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
               {erreur}
             </p>
           )}
           <button type="submit" disabled={envoi} className={boutonPrincipal}>
             {envoi ? 'Envoi…' : 'Envoyer le lien'}
           </button>
-          <Link to="/connexion" className="text-center text-sm font-semibold text-marque-fonce hover:underline">
+          <Link to="/connexion" className="text-center text-sm font-semibold text-marque-texte hover:underline">
             Retour à la connexion
           </Link>
         </form>

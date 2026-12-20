@@ -42,7 +42,7 @@ export default function MiseAJour() {
       <button
         type="button"
         onClick={() => void updateServiceWorker(true)}
-        className="h-10 rounded-lg bg-white px-3 text-sm font-bold text-nuit hover:bg-white/90"
+        className="h-10 rounded-lg bg-carte px-3 text-sm font-bold text-nuit hover:bg-carte/90"
       >
         Mettre à jour
       </button>

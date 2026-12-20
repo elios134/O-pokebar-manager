@@ -1,7 +1,7 @@
 import type { Creneau } from '../lib/creneaux'
 
 export const petitChamp =
-  'h-11 w-full min-w-0 rounded-lg border border-[#C9CCD4] bg-white px-2 text-[15px] outline-none focus:border-marque'
+  'h-11 w-full min-w-0 rounded-lg border border-ligne-forte bg-carte px-2 text-[15px] outline-none focus:border-marque'
 
 /** Pause facultative : un bouton pour l'ajouter, deux heures et un bouton pour la retirer. */
 export default function BlocPause({ ligne, onChange }: { ligne: Creneau; onChange: (champs: Partial<Creneau>) => void }) {
@@ -10,7 +10,7 @@ export default function BlocPause({ ligne, onChange }: { ligne: Creneau; onChang
       <button
         type="button"
         onClick={() => onChange(pauseParDefaut(ligne))}
-        className="col-span-2 h-11 rounded-lg border border-dashed border-[#9AA0AC] bg-white text-sm font-semibold text-marque-fonce hover:bg-marque-doux"
+        className="col-span-2 h-11 rounded-lg border border-dashed border-gris-clair bg-carte text-sm font-semibold text-marque-texte hover:bg-marque-doux"
       >
         + Ajouter une pause
       </button>
@@ -29,7 +29,7 @@ export default function BlocPause({ ligne, onChange }: { ligne: Creneau; onChang
       <button
         type="button"
         onClick={() => onChange({ pauseDebut: '', pauseFin: '' })}
-        className="col-span-2 justify-self-start text-sm font-semibold text-[#9B1C1C] hover:underline"
+        className="col-span-2 justify-self-start text-sm font-semibold text-alerte-texte hover:underline"
       >
         Retirer la pause
       </button>

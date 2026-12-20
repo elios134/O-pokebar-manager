@@ -28,12 +28,12 @@ export default function BasGrille({
   return (
     <>
       {selection > 0 && (
-        <div className="fixed inset-x-0 bottom-[72px] z-30 rounded-t-2xl border-t border-ligne bg-white px-4 pt-3 pb-4 shadow-[0_-8px_24px_rgba(22,24,29,0.1)] sm:hidden">
+        <div className="fixed inset-x-0 bottom-[72px] z-30 rounded-t-2xl border-t border-ligne bg-carte px-4 pt-3 pb-4 shadow-[0_-8px_24px_rgba(22,24,29,0.1)] sm:hidden">
           <div className="mb-2 flex items-center">
             <span className="mr-auto font-extrabold">
               {selection} case{s} choisie{s}
             </span>
-            <button type="button" onClick={onAnnulerSelection} className="h-10 px-2 text-sm font-bold text-marque-fonce">
+            <button type="button" onClick={onAnnulerSelection} className="h-10 px-2 text-sm font-bold text-marque-texte">
               Annuler
             </button>
           </div>
@@ -55,10 +55,10 @@ export default function BasGrille({
             })}
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={onHeures} className="h-12 rounded-xl border border-[#C9CCD4] font-bold">
+            <button type="button" onClick={onHeures} className="h-12 rounded-xl border border-ligne-forte font-bold">
               Heures et note…
             </button>
-            <button type="button" onClick={() => onChoisir(GOMME)} className="h-12 rounded-xl border border-[#C9CCD4] font-bold">
+            <button type="button" onClick={() => onChoisir(GOMME)} className="h-12 rounded-xl border border-ligne-forte font-bold">
               Vider
             </button>
           </div>
@@ -66,20 +66,20 @@ export default function BasGrille({
       )}
 
       {nbModifs > 0 && selection === 0 && (
-        <div className="fixed inset-x-0 bottom-[72px] z-30 border-t border-ligne bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(22,24,29,0.1)] sm:bottom-0">
+        <div className="fixed inset-x-0 bottom-[72px] z-30 border-t border-ligne bg-carte px-4 py-3 shadow-[0_-8px_24px_rgba(22,24,29,0.1)] sm:bottom-0">
           <div className="mx-auto flex max-w-7xl items-center gap-2 sm:px-4">
             <span className="mr-auto text-sm font-bold">
               {nbModifs} case{m} modifiée{m}
               <span className="hidden font-medium text-gris sm:inline"> · pas encore enregistrée{m}</span>
             </span>
-            <button type="button" onClick={onAnnuler} className="h-11 rounded-xl border border-[#C9CCD4] bg-white px-3 text-sm font-bold hover:bg-fond">
+            <button type="button" onClick={onAnnuler} className="h-11 rounded-xl border border-ligne-forte bg-carte px-3 text-sm font-bold hover:bg-fond">
               Annuler
             </button>
             <button
               type="button"
               disabled={envoi}
               onClick={onEnregistrer}
-              className="h-11 rounded-xl bg-marque px-5 font-bold text-white hover:bg-marque-fonce disabled:opacity-60"
+              className="h-11 rounded-xl bg-marque px-5 font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-60"
             >
               {envoi ? 'Enregistrement…' : 'Enregistrer'}
             </button>

@@ -36,7 +36,7 @@ export default function FenetreCreneaux({
         </p>
         <EditeurCreneaux valeur={creneaux} onChange={setCreneaux} avecNote />
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}

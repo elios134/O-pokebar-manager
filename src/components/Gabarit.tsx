@@ -8,7 +8,16 @@ import { useAlertesCuisine } from '../lib/useAlertesCuisine'
 import { useDemandesEnAttente } from '../lib/useDemandesEnAttente'
 import { BoutonInstaller } from './pwa/Installation'
 import Cloche from './Cloche'
-import { IconeCalendrier, IconeCoche, IconeCompte, IconeEquipe, IconeEuro, IconeSortie, IconeSoleil, IconeToque } from './Icones'
+import {
+  IconeCalendrier,
+  IconeCoche,
+  IconeCompte,
+  IconeEquipe,
+  IconeEuro,
+  IconeSortie,
+  IconeSoleil,
+  IconeToque,
+} from './Icones'
 
 interface Lien {
   vers: string
@@ -20,20 +29,31 @@ interface Lien {
 }
 
 const lienHaut = ({ isActive }: { isActive: boolean }) =>
-  `flex h-10 items-center gap-2 rounded-lg px-4 text-sm ${
-    isActive ? 'bg-marque-doux font-bold text-marque-fonce' : 'font-semibold text-[#4A5060] hover:bg-fond'
+  `flex h-11 items-center gap-2.5 rounded-xl px-3 text-sm ${
+    isActive ? 'bg-marque-doux font-bold text-marque-texte' : 'font-medium text-gris hover:bg-doux hover:text-encre'
   }`
 
 const lienBas = ({ isActive }: { isActive: boolean }) =>
-  `relative flex flex-col items-center justify-center gap-1 text-xs ${
-    isActive ? 'font-bold text-marque' : 'font-semibold text-[#4A5060]'
+  `relative mx-0.5 flex h-12 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] ${
+    isActive ? 'bg-marque font-bold text-sur-marque' : 'font-semibold text-gris'
   }`
 
 function Pastille({ n }: { n?: number }) {
   if (!n) return null
   return (
-    <span className="rounded-full bg-[#D6457E] px-1.5 text-[11px] leading-[18px] font-bold text-white" aria-label={`${n} en attente`}>
+    <span
+      className="min-w-[20px] rounded-full bg-rose px-1.5 text-center text-[11px] leading-5 font-bold text-white"
+      aria-label={`${n} en attente`}
+    >
       {n}
+    </span>
+  )
+}
+
+function Logo() {
+  return (
+    <span className="titre flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-marque text-base font-extrabold text-sur-marque">
+      O'
     </span>
   )
 }
@@ -73,78 +93,98 @@ export default function Gabarit({
   const liensBas = liens.filter((l) => l.mobile !== false)
 
   return (
-    <div className="min-h-dvh pb-20 sm:pb-0">
-      <header className="sticky top-0 z-20 border-b border-ligne bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <img src="/favicon.svg" alt="" className="size-8 rounded-lg" />
-            <span className="text-[17px] font-bold">O'pokebar</span>
-            {admin && (
-              <span className="rounded-md bg-marque-doux px-2 py-0.5 text-[11px] font-bold text-marque-fonce">
-                ADMIN
-              </span>
-            )}
+    <div className="min-h-dvh pb-28 md:flex md:gap-4 md:p-4 md:pb-4">
+      {/* Ordinateur : menu à gauche, dans une grande carte arrondie. */}
+      <header className="sticky top-4 z-20 hidden h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col rounded-[28px] border border-ligne bg-carte px-3.5 py-5 md:flex">
+        <div className="flex items-center gap-2.5 px-2 pb-5">
+          <Logo />
+          <div>
+            <div className="titre text-[17px] font-bold">O'pokebar</div>
+            <div className="text-xs text-gris">{admin ? 'Espace admin' : 'Mon espace'}</div>
           </div>
-
-          <nav className="ml-6 hidden gap-1 sm:flex">
-            {liens.map((l) => (
-              <NavLink key={l.vers} to={l.vers} className={lienHaut}>
-                {l.texte}
-                <Pastille n={l.badge} />
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="ml-auto flex items-center gap-2.5">
-            <BoutonInstaller />
-            {profil && <Cloche moi={profil.id} />}
+        </div>
+        <nav className="flex flex-col gap-1">
+          {liens.map((l) => (
+            <NavLink key={l.vers} to={l.vers} className={lienHaut}>
+              <l.icone width={18} height={18} />
+              <span className="mr-auto">{l.texte}</span>
+              <Pastille n={l.badge} />
+            </NavLink>
+          ))}
+        </nav>
+        <div className="mt-auto flex flex-col gap-2">
+          <BoutonInstaller />
+          <div className="flex items-center gap-1 rounded-[18px] bg-fond p-2">
             <NavLink
               to="/mon-compte"
               aria-label="Mon compte"
-              className="hidden items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-fond sm:flex"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1 hover:bg-doux"
             >
-              <span className="flex size-9 items-center justify-center rounded-full bg-nuit text-[13px] font-bold text-white">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-nuit text-[13px] font-bold text-white">
                 {initiales(profil?.prenom ?? '', profil?.nom ?? '')}
               </span>
-              <span className="hidden text-sm font-semibold md:inline">
-                {profil?.prenom} {profil?.nom}
+              <span className="min-w-0 text-[13px]">
+                <span className="block truncate font-semibold">
+                  {profil?.prenom} {profil?.nom}
+                </span>
+                <span className="block text-gris">{admin ? 'Admin' : 'Mon compte'}</span>
               </span>
             </NavLink>
             <button
               type="button"
               onClick={() => void deconnexion()}
-              className="hidden h-10 items-center gap-2 rounded-lg border border-[#C9CCD4] px-3 text-sm font-semibold hover:bg-fond sm:flex"
+              aria-label="Déconnexion"
+              title="Déconnexion"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl text-gris hover:bg-doux hover:text-encre"
             >
               <IconeSortie />
-              Déconnexion
             </button>
           </div>
         </div>
       </header>
 
-      {!enLigne && (
-        <div role="status" className="border-b border-[#F2D49A] bg-[#FFF1C2] px-4 py-2 text-center text-sm font-semibold text-[#6B4E00]">
-          Pas de connexion internet.{' '}
-          {admin ? 'Les changements ne pourront pas être enregistrés.' : 'Vous voyez le planning enregistré sur ce téléphone.'}
-        </div>
-      )}
+      <div className="min-w-0 flex-1">
+        {!enLigne && (
+          <div
+            role="status"
+            className="border-b border-attention-bord bg-attention-doux px-4 py-2 text-center text-sm font-semibold text-attention-texte md:mb-4 md:rounded-2xl md:border"
+          >
+            Pas de connexion internet.{' '}
+            {admin
+              ? 'Les changements ne pourront pas être enregistrés.'
+              : 'Vous voyez le planning enregistré sur ce téléphone.'}
+          </div>
+        )}
 
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-6">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <h1 className="mr-auto text-[22px] font-extrabold sm:text-2xl">{titre}</h1>
-          {actions}
-        </div>
-        {children}
-      </main>
+        <main className="mx-auto max-w-7xl px-4 pt-5 md:px-4 md:pt-2">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <span className="md:hidden">
+              <Logo />
+            </span>
+            <h1 className="mr-auto text-[24px] leading-tight font-bold md:text-[30px]">{titre}</h1>
+            {/* Téléphone : la cloche reste à côté du titre, les boutons passent en dessous. */}
+            <span className="flex items-center gap-2 md:order-last">
+              <span className="md:hidden">
+                <BoutonInstaller />
+              </span>
+              {profil && <Cloche moi={profil.id} />}
+            </span>
+            {actions && <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">{actions}</div>}
+          </div>
+          {children}
+        </main>
+      </div>
 
+      {/* Téléphone : menu flottant en bas de l'écran. */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-20 grid h-[72px] border-t border-ligne bg-white pb-2 sm:hidden"
+        aria-label="Menu"
+        className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 grid h-16 items-center rounded-3xl border border-ligne bg-carte px-1.5 shadow-[0_12px_32px_var(--c-ombre)] md:hidden"
         style={{ gridTemplateColumns: `repeat(${liensBas.length + 1}, minmax(0, 1fr))` }}
       >
         {liensBas.map((l) => (
           <NavLink key={l.vers} to={l.vers} className={lienBas}>
             <span className="relative">
-              <l.icone width={22} height={22} />
+              <l.icone width={20} height={20} />
               {!!l.badge && (
                 <span className="absolute -top-1.5 -right-3">
                   <Pastille n={l.badge} />
@@ -155,7 +195,7 @@ export default function Gabarit({
           </NavLink>
         ))}
         <NavLink to="/mon-compte" className={lienBas}>
-          <IconeCompte width={22} height={22} />
+          <IconeCompte width={20} height={20} />
           Compte
         </NavLink>
       </nav>

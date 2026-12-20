@@ -6,7 +6,7 @@ import { pageAccueil } from './pageAccueil'
 
 function Chargement() {
   return (
-    <div className="flex min-h-screen items-center justify-center text-slate-500">Chargement…</div>
+    <div className="flex min-h-screen items-center justify-center text-gris">Chargement…</div>
   )
 }
 

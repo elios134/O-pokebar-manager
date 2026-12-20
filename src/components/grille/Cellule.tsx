@@ -35,16 +35,16 @@ function texte(c: CaseGrille) {
 }
 
 function style(c: CaseGrille) {
-  if (c.choisie) return { background: '#FFF4F2', color: '#9A3129', borderColor: '#C2453B', boxShadow: '0 0 0 2px #C2453B' }
+  if (c.choisie) return { background: 'var(--c-marque-doux)', color: 'var(--c-marque-texte)', borderColor: 'var(--c-marque)', boxShadow: '0 0 0 2px var(--c-marque)' }
   if (c.conge) {
-    return { background: 'repeating-linear-gradient(135deg, #EEF0F3 0 6px, #F6F7F9 6px 12px)', color: '#4A5060', borderColor: '#E3E5EA' }
+    return { background: 'repeating-linear-gradient(135deg, var(--c-doux) 0 6px, var(--c-fond) 6px 12px)', color: 'var(--c-gris)', borderColor: 'var(--c-ligne)' }
   }
   if (c.modele) {
     const m = COULEURS_MODELES[c.modele.couleur] ?? COULEURS_MODELES[0]
     return { background: m.fond, color: m.texte, borderColor: m.lisere }
   }
-  if (c.creneaux.length) return { background: '#F4F5F7', color: '#16181D', borderColor: '#C9CCD4' }
-  return { background: '#FFFFFF', color: '#9AA0AC', borderColor: '#EEF0F3' }
+  if (c.creneaux.length) return { background: 'var(--c-doux)', color: 'var(--c-encre)', borderColor: 'var(--c-ligne-forte)' }
+  return { background: 'var(--c-carte)', color: 'var(--c-gris-clair)', borderColor: 'var(--c-ligne)' }
 }
 
 const DEPLACEMENTS: Record<string, [number, number]> = {
@@ -121,7 +121,7 @@ export default function Cellule({
       <span className={`font-extrabold ${c.modele || c.conge || !c.creneaux.length ? 'text-[15px]' : 'text-[12px]'}`}>{t.haut}</span>
       {t.bas && <span className="max-w-full truncate text-[10px] font-semibold sm:text-[11px]">{t.bas}</span>}
       {c.congeDemande && (
-        <span className="absolute right-1 bottom-1 size-2 rounded-full bg-[#D9822B]" title="Demande de congé en attente" />
+        <span className="absolute right-1 bottom-1 size-2 rounded-full bg-attention" title="Demande de congé en attente" />
       )}
       {c.creneaux.some((x) => x.note) && (
         <svg aria-hidden="true" className="absolute bottom-1 left-1" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">

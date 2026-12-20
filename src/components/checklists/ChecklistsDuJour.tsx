@@ -71,7 +71,7 @@ export default function ChecklistsDuJour({ moi, admin }: { moi: string; admin: b
   if (listes === null) return message ? <Message message={message} /> : <p className="text-gris">Chargement…</p>
   if (listes.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+      <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
         Aucune checklist aujourd'hui.{admin && ' Créez-en une dans « Gérer les listes ».'}
       </div>
     )
@@ -106,7 +106,7 @@ export default function ChecklistsDuJour({ moi, admin }: { moi: string; admin: b
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className="h-full bg-[#1F7A45] transition-[width]" style={{ width: `${pourcent}%` }} />
+        <div className="h-full bg-ok transition-[width]" style={{ width: `${pourcent}%` }} />
       </div>
       {liste.length === 0 ? (
         <p className="text-gris">Cette liste n'a pas encore de tâche.</p>
@@ -118,14 +118,14 @@ export default function ChecklistsDuJour({ moi, admin }: { moi: string; admin: b
             return (
               <li key={t.id}>
                 <label
-                  className={`flex min-h-14 items-center gap-3 rounded-2xl border border-ligne bg-white px-4 py-2 ${verrouillee ? '' : 'cursor-pointer'}`}
+                  className={`flex min-h-14 items-center gap-3 rounded-2xl border border-ligne bg-carte px-4 py-2 ${verrouillee ? '' : 'cursor-pointer'}`}
                 >
                   <input
                     type="checkbox"
                     checked={!!c}
                     disabled={verrouillee}
                     onChange={() => void basculer(t, c)}
-                    className="size-6 shrink-0 accent-[#1F7A45]"
+                    className="size-6 shrink-0 accent-ok"
                   />
                   <span className="min-w-0">
                     <span className={`block font-bold ${c ? 'text-gris line-through' : ''}`}>{t.texte}</span>

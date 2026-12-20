@@ -35,14 +35,14 @@ export default function CarteChecklists() {
   return (
     <Link
       to="/taches"
-      className="col-span-2 block rounded-2xl border border-ligne bg-white p-4 text-encre hover:bg-fond lg:col-span-1"
+      className="col-span-2 block rounded-2xl border border-ligne bg-carte p-4 text-encre hover:bg-fond lg:col-span-1"
     >
       <div className="text-[13px] font-semibold text-gris">Checklists du jour</div>
       <ul className="mt-1 flex flex-col gap-0.5">
         {resume.map((x) => (
           <li key={x.nom} className="flex gap-2 text-sm">
             <span className="mr-auto font-bold">{x.nom}</span>
-            <span className={x.faites === x.total ? 'font-bold text-[#145C32]' : 'text-gris'}>
+            <span className={x.faites === x.total ? 'font-bold text-ok-texte' : 'text-gris'}>
               {x.faites === x.total ? 'Fait ✓' : `${x.faites}/${x.total}`}
             </span>
           </li>

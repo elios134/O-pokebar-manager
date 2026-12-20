@@ -92,7 +92,7 @@ export default function FenetreModeles({
                   <button
                     type="button"
                     onClick={() => setBrouillon({ ...m })}
-                    className="h-10 rounded-lg border border-[#C9CCD4] px-3 text-sm font-semibold hover:bg-fond"
+                    className="h-10 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond"
                   >
                     Modifier
                   </button>
@@ -100,7 +100,7 @@ export default function FenetreModeles({
                     type="button"
                     onClick={() => void supprimer(m)}
                     aria-label={`Supprimer ${m.nom}`}
-                    className="flex size-10 items-center justify-center rounded-lg text-gris hover:bg-red-50 hover:text-[#9B1C1C]"
+                    className="flex size-10 items-center justify-center rounded-lg text-gris hover:bg-alerte-doux hover:text-alerte-texte"
                   >
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
                       <path d="M18 6 6 18M6 6l12 12" />
@@ -168,7 +168,7 @@ export default function FenetreModeles({
           <EditeurCreneaux valeur={brouillon.creneaux} onChange={(creneaux) => setBrouillon({ ...brouillon, creneaux })} />
 
           {(erreur || erreurHeures) && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
               {erreur ?? erreurHeures}
             </p>
           )}
@@ -189,7 +189,7 @@ export default function FenetreModeles({
       )}
 
       {!brouillon && erreur && (
-        <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="mt-3 rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
           {erreur}
         </p>
       )}

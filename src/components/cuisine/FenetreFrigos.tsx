@@ -46,7 +46,7 @@ export default function FenetreFrigos({ frigos, onFermer, onChange }: { frigos: 
             <button
               type="button"
               onClick={() => void supprimer(f)}
-              className="h-9 rounded-lg px-2 text-sm font-semibold text-[#9B1C1C] hover:bg-red-50"
+              className="h-9 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
             >
               Supprimer
             </button>
@@ -70,9 +70,9 @@ export default function FenetreFrigos({ frigos, onFermer, onChange }: { frigos: 
             <input inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} className={champ} />
           </label>
         </div>
-        {tMin !== null && tMax !== null && tMin >= tMax && <p className="text-sm font-semibold text-red-800">Le mini doit être plus bas que le maxi.</p>}
+        {tMin !== null && tMax !== null && tMin >= tMax && <p className="text-sm font-semibold text-alerte-texte">Le mini doit être plus bas que le maxi.</p>}
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}

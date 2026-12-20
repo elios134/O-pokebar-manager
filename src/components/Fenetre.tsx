@@ -30,11 +30,11 @@ export default function Fenetre({
         role="dialog"
         aria-modal="true"
         aria-label={titre}
-        className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white px-5 pt-3 pb-7 shadow-2xl sm:rounded-2xl sm:p-7 ${
+        className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-carte px-5 pt-3 pb-7 shadow-2xl sm:rounded-2xl sm:p-7 ${
           large ? 'sm:max-w-3xl' : 'sm:max-w-md'
         }`}
       >
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#C9CCD4] sm:hidden" />
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ligne-forte sm:hidden" />
         <div className="mb-4 flex items-center">
           <h2 className="mr-auto text-xl font-extrabold">{titre}</h2>
           <button
@@ -54,9 +54,9 @@ export default function Fenetre({
 }
 
 export const champ =
-  'h-12 w-full min-w-0 rounded-xl border border-[#C9CCD4] bg-white px-3 text-base text-encre outline-none focus:border-marque focus:ring-2 focus:ring-marque-doux sm:h-11 sm:text-[15px]'
+  'h-12 w-full min-w-0 rounded-xl border border-ligne-forte bg-carte px-3 text-base text-encre outline-none focus:border-marque focus:ring-2 focus:ring-marque-doux sm:h-11 sm:text-[15px]'
 export const etiquette = 'flex flex-col gap-1.5 text-sm font-semibold'
 export const boutonPrincipal =
-  'h-12 rounded-xl bg-marque px-5 text-base font-bold text-white hover:bg-marque-fonce disabled:opacity-60 sm:h-11 sm:text-[15px]'
+  'h-12 rounded-xl bg-marque px-5 text-base font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-60 sm:h-11 sm:text-[15px]'
 export const boutonSecondaire =
-  'h-12 rounded-xl border border-[#C9CCD4] bg-white px-4 text-base font-semibold hover:bg-fond sm:h-11 sm:text-[15px]'
+  'h-12 rounded-xl border border-ligne-forte bg-carte px-4 text-base font-semibold hover:bg-fond sm:h-11 sm:text-[15px]'

@@ -9,7 +9,7 @@ import { CHAMPS_CONGE, CHAMPS_HORAIRE, CHAMPS_PROFIL, type Conge, type Equipe, t
 const fmtJour = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
 const fmtLong = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const fmtMois = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
-const choix = 'h-11 rounded-xl border border-[#C9CCD4] bg-white px-3 text-sm font-semibold'
+const choix = 'h-11 rounded-xl border border-ligne-forte bg-carte px-3 text-sm font-semibold'
 
 interface Donnees {
   profils: Profil[]
@@ -124,40 +124,40 @@ export default function Impression() {
     .join(' · ')
 
   return (
-    <div className="min-h-dvh bg-fond print:bg-white">
+    <div className="min-h-dvh bg-fond print:bg-carte">
       <div className="mx-auto max-w-[1100px] px-4 py-5 print:max-w-none print:p-0">
         <div className="mb-4 flex flex-col gap-3 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to={profil ? pageAccueil(profil.role) : '/'}
-              className="mr-auto flex h-11 items-center rounded-xl border border-[#C9CCD4] bg-white px-4 font-semibold hover:bg-fond"
+              className="mr-auto flex h-11 items-center rounded-xl border border-ligne-forte bg-carte px-4 font-semibold hover:bg-fond"
             >
               ← Retour
             </Link>
-            <button type="button" onClick={() => window.print()} className="h-11 rounded-xl bg-marque px-5 font-bold text-white hover:bg-marque-fonce">
+            <button type="button" onClick={() => window.print()} className="h-11 rounded-xl bg-marque px-5 font-bold text-sur-marque hover:bg-marque-fonce">
               Enregistrer en PDF / Imprimer
             </button>
           </div>
 
-          <div className="flex flex-wrap items-end gap-2 rounded-2xl border border-ligne bg-white p-3">
-            <div role="group" aria-label="Période" className="flex rounded-xl bg-[#E8E9EE] p-1">
+          <div className="flex flex-wrap items-end gap-2 rounded-2xl border border-ligne bg-carte p-3">
+            <div role="group" aria-label="Période" className="flex rounded-xl bg-ligne p-1">
               {(['semaine', 'mois'] as const).map((p) => (
                 <button
                   key={p}
                   type="button"
                   aria-pressed={periode === p}
                   onClick={() => changer({ periode: p })}
-                  className={`h-9 rounded-lg px-4 text-sm ${periode === p ? 'bg-white font-bold shadow-sm' : 'font-semibold text-[#4A5060]'}`}
+                  className={`h-9 rounded-lg px-4 text-sm ${periode === p ? 'bg-carte font-bold shadow-sm' : 'font-semibold text-gris'}`}
                 >
                   {p === 'semaine' ? 'Semaine' : 'Mois'}
                 </button>
               ))}
             </div>
             <div className="flex items-center gap-1">
-              <button type="button" onClick={() => decaler(-1)} aria-label={periode === 'mois' ? 'Mois précédent' : 'Semaine précédente'} className="flex size-11 items-center justify-center rounded-xl border border-[#C9CCD4] bg-white">
+              <button type="button" onClick={() => decaler(-1)} aria-label={periode === 'mois' ? 'Mois précédent' : 'Semaine précédente'} className="flex size-11 items-center justify-center rounded-xl border border-ligne-forte bg-carte">
                 ‹
               </button>
-              <button type="button" onClick={() => decaler(1)} aria-label={periode === 'mois' ? 'Mois suivant' : 'Semaine suivante'} className="flex size-11 items-center justify-center rounded-xl border border-[#C9CCD4] bg-white">
+              <button type="button" onClick={() => decaler(1)} aria-label={periode === 'mois' ? 'Mois suivant' : 'Semaine suivante'} className="flex size-11 items-center justify-center rounded-xl border border-ligne-forte bg-carte">
                 ›
               </button>
             </div>
@@ -200,7 +200,7 @@ export default function Impression() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-ligne bg-white p-4 sm:p-6 print:rounded-none print:border-0 print:p-0">
+        <div className="rounded-2xl border border-ligne bg-carte p-4 sm:p-6 print:rounded-none print:border-0 print:p-0">
           <div className="mb-4 flex items-center gap-3">
             <img src="/favicon.svg" alt="" className="size-10 rounded-lg" />
             <div className="mr-auto">
@@ -232,7 +232,7 @@ export default function Impression() {
                             {jours.map((j) => (
                               <th
                                 key={j}
-                                className={`border border-ligne px-1 py-1.5 text-center first-letter:uppercase ${dansPeriode(j) ? 'bg-fond' : 'bg-[#E8E9EE] text-[#9AA0AC]'}`}
+                                className={`border border-ligne px-1 py-1.5 text-center first-letter:uppercase ${dansPeriode(j) ? 'bg-fond' : 'bg-ligne text-gris-clair'}`}
                               >
                                 {fmtJour.format(dateDuJour(j))}
                               </th>
@@ -252,12 +252,12 @@ export default function Impression() {
                                   {p.prenom} {p.nom}
                                 </td>
                                 {jours.map((j) => {
-                                  if (!dansPeriode(j)) return <td key={j} className="border border-ligne bg-[#F4F5F7]" />
+                                  if (!dansPeriode(j)) return <td key={j} className="border border-ligne bg-doux" />
                                   const duJour = siens.filter((h) => jourLocal(new Date(h.debut)) === j)
                                   const conge = donnees.conges.some((c) => c.employe_id === p.id && c.debut <= j && c.fin >= j)
                                   return (
                                     <td key={j} className="border border-ligne px-1 py-1 text-center align-top">
-                                      {conge && <div className="font-semibold text-[#7A3B00]">Congé</div>}
+                                      {conge && <div className="font-semibold text-attention-texte">Congé</div>}
                                       {duJour.map((h) => (
                                         <div key={h.id} className="leading-tight">
                                           <div className="font-semibold tabular-nums">
@@ -271,7 +271,7 @@ export default function Impression() {
                                           {h.note && <div className="text-gris">{h.note}</div>}
                                         </div>
                                       ))}
-                                      {!conge && duJour.length === 0 && <span className="text-[#9AA0AC]">–</span>}
+                                      {!conge && duJour.length === 0 && <span className="text-gris-clair">–</span>}
                                     </td>
                                   )
                                 })}

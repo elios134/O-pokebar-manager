@@ -141,7 +141,7 @@ export default function FenetreEdition({
 
       {!soiMeme && (
         <div className="mt-6 flex flex-col gap-3 border-t border-ligne pt-5">
-          <h3 className="font-bold text-[#9B1C1C]">Supprimer le compte</h3>
+          <h3 className="font-bold text-alerte-texte">Supprimer le compte</h3>
           {!confirmerSuppression ? (
             <>
               <p className="text-sm text-gris">
@@ -151,14 +151,14 @@ export default function FenetreEdition({
               <button
                 type="button"
                 onClick={() => setConfirmerSuppression(true)}
-                className="h-11 rounded-xl border border-[#F1B4B4] font-bold text-[#9B1C1C] hover:bg-red-50"
+                className="h-11 rounded-xl border border-alerte-bord font-bold text-alerte-texte hover:bg-alerte-doux"
               >
                 Supprimer {profil.prenom} {profil.nom}
               </button>
             </>
           ) : (
             <>
-              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
+              <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm font-semibold text-alerte-texte">
                 Vraiment supprimer {profil.prenom} {profil.nom} ? Cette action ne peut pas être annulée.
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -169,7 +169,7 @@ export default function FenetreEdition({
                   type="button"
                   disabled={envoi}
                   onClick={() => void supprimer()}
-                  className="h-12 rounded-xl bg-[#B42318] font-bold text-white hover:bg-[#912018] disabled:opacity-60 sm:h-11"
+                  className="h-12 rounded-xl bg-alerte font-bold text-sur-marque hover:bg-alerte-fonce disabled:opacity-60 sm:h-11"
                 >
                   {envoi ? 'Suppression…' : 'Oui, supprimer'}
                 </button>
@@ -180,7 +180,7 @@ export default function FenetreEdition({
       )}
 
       {erreur && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="mt-4 rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
           {erreur}
         </p>
       )}

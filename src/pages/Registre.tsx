@@ -136,13 +136,13 @@ export default function Registre() {
     'w-full border-collapse text-[13px] print:text-[9.5px] [&_td]:border-b [&_td]:border-ligne [&_td]:px-2 [&_td]:py-1 [&_th]:border-b [&_th]:border-ligne [&_th]:px-2 [&_th]:py-1 [&_th]:text-left'
 
   return (
-    <div className="min-h-dvh bg-fond print:bg-white">
+    <div className="min-h-dvh bg-fond print:bg-carte">
       <div className="mx-auto max-w-[1000px] px-4 py-5 print:max-w-none print:p-0">
         <div className="mb-4 flex flex-col gap-3 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/cuisine"
-              className="mr-auto flex h-11 items-center rounded-xl border border-[#C9CCD4] bg-white px-4 font-semibold text-encre hover:bg-fond"
+              className="mr-auto flex h-11 items-center rounded-xl border border-ligne-forte bg-carte px-4 font-semibold text-encre hover:bg-fond"
             >
               ← Retour
             </Link>
@@ -150,19 +150,19 @@ export default function Registre() {
               type="button"
               disabled={!donnees}
               onClick={() => window.print()}
-              className="h-11 rounded-xl bg-marque px-5 font-bold text-white hover:bg-marque-fonce disabled:opacity-50"
+              className="h-11 rounded-xl bg-marque px-5 font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
             >
               Télécharger en PDF / Imprimer
             </button>
           </div>
-          <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-ligne bg-white p-3">
+          <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-ligne bg-carte p-3">
             <label className="flex flex-col gap-1 text-xs font-bold text-gris">
               Du
               <input
                 type="date"
                 value={du}
                 onChange={(e) => setDu(e.target.value)}
-                className="h-11 rounded-xl border border-[#C9CCD4] px-3 text-sm text-encre"
+                className="h-11 rounded-xl border border-ligne-forte px-3 text-sm text-encre"
               />
             </label>
             <label className="flex flex-col gap-1 text-xs font-bold text-gris">
@@ -172,7 +172,7 @@ export default function Registre() {
                 min={du}
                 value={au}
                 onChange={(e) => setAu(e.target.value)}
-                className="h-11 rounded-xl border border-[#C9CCD4] px-3 text-sm text-encre"
+                className="h-11 rounded-xl border border-ligne-forte px-3 text-sm text-encre"
               />
             </label>
             <fieldset className="flex flex-wrap gap-x-4 gap-y-2">
@@ -191,16 +191,16 @@ export default function Registre() {
             </fieldset>
           </div>
           {!valide && (
-            <p className="text-sm font-semibold text-red-800">La date de fin doit être après la date de début.</p>
+            <p className="text-sm font-semibold text-alerte-texte">La date de fin doit être après la date de début.</p>
           )}
           {erreur && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
               {erreur}
             </p>
           )}
         </div>
 
-        <article className="rounded-2xl border border-ligne bg-white p-4 sm:p-6 print:rounded-none print:border-0 print:p-0">
+        <article className="rounded-2xl border border-ligne bg-carte p-4 sm:p-6 print:rounded-none print:border-0 print:p-0">
           <header className="mb-4 flex items-center gap-3 border-b-2 border-encre pb-2">
             <img src="/favicon.svg" alt="" className="size-10 rounded-lg" />
             <div>
@@ -251,7 +251,7 @@ export default function Registre() {
                                 )
                               const hors = horsLimites(r.temperature, f)
                               return (
-                                <td key={f.id} className={hors ? 'font-bold text-[#9B1C1C]' : ''}>
+                                <td key={f.id} className={hors ? 'font-bold text-alerte-texte' : ''}>
                                   {texteTemperature(r.temperature)}
                                   {hors && ' hors limites'}
                                   <span className="text-gris">
@@ -330,7 +330,7 @@ export default function Registre() {
                             <td>{l.temperature !== null ? texteTemperature(Number(l.temperature)) : '—'}</td>
                             <td>{l.lot ?? '—'}</td>
                             <td>{l.produits ?? ''}</td>
-                            <td className={l.conforme ? '' : 'font-bold text-[#9B1C1C]'}>
+                            <td className={l.conforme ? '' : 'font-bold text-alerte-texte'}>
                               {l.conforme ? 'Oui' : 'Non'}
                             </td>
                             <td>{l.photo ? 'photo' : '—'}</td>
@@ -386,7 +386,7 @@ export default function Registre() {
                               // Aujourd'hui la journée n'est pas finie : rien n'est encore « oublié ».
                               const enCours = j === aujourdhui && oubliees.length > 0
                               return (
-                                <td key={l.id} className={oubliees.length && !enCours ? 'font-bold text-[#9B1C1C]' : ''}>
+                                <td key={l.id} className={oubliees.length && !enCours ? 'font-bold text-alerte-texte' : ''}>
                                   {prevues.length - oubliees.length}/{prevues.length}
                                   {enCours
                                     ? ' (en cours)'

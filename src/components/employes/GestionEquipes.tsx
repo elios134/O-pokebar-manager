@@ -46,7 +46,7 @@ export default function GestionEquipes({
   }
 
   return (
-    <section className="mb-4 rounded-2xl border border-ligne bg-white">
+    <section className="mb-4 rounded-2xl border border-ligne bg-carte">
       <button
         type="button"
         onClick={() => setOuvert((o) => !o)}
@@ -55,7 +55,7 @@ export default function GestionEquipes({
       >
         Équipes
         <span className="text-sm font-semibold text-gris">({equipes.length})</span>
-        <span className="ml-auto text-sm font-semibold text-marque-fonce">{ouvert ? 'Fermer' : 'Gérer'}</span>
+        <span className="ml-auto text-sm font-semibold text-marque-texte">{ouvert ? 'Fermer' : 'Gérer'}</span>
       </button>
       {ouvert && (
         <div className="flex flex-col gap-3 border-t border-ligne p-4">
@@ -64,14 +64,14 @@ export default function GestionEquipes({
             {equipes.map((eq) => {
               const n = profils.filter((p) => p.equipe_id === eq.id).length
               return (
-                <li key={eq.id} className="flex items-center gap-1 rounded-full border border-[#C9CCD4] py-1 pr-1 pl-3.5 text-sm font-semibold">
+                <li key={eq.id} className="flex items-center gap-1 rounded-full border border-ligne-forte py-1 pr-1 pl-3.5 text-sm font-semibold">
                   {eq.nom}
                   <span className="font-medium text-gris">· {n}</span>
                   <button
                     type="button"
                     onClick={() => void supprimer(eq)}
                     aria-label={`Supprimer l'équipe ${eq.nom}`}
-                    className="ml-1 flex size-8 items-center justify-center rounded-full text-gris hover:bg-red-50 hover:text-[#9B1C1C]"
+                    className="ml-1 flex size-8 items-center justify-center rounded-full text-gris hover:bg-alerte-doux hover:text-alerte-texte"
                   >
                     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
                       <path d="M18 6 6 18M6 6l12 12" />

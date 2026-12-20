@@ -241,7 +241,7 @@ export default function AdminPlanning() {
       }
       return { presents, heures }
     })
-    if (!groupes.length) return <p className="rounded-2xl border border-ligne bg-white p-5 text-gris">Aucun employé dans cette équipe.</p>
+    if (!groupes.length) return <p className="rounded-2xl border border-ligne bg-carte p-5 text-gris">Aucun employé dans cette équipe.</p>
     return (
       <TableauGrille
         jours={jours}
@@ -385,7 +385,7 @@ export default function AdminPlanning() {
 
   const onglet = (actif: boolean) =>
     `h-10 flex-1 rounded-[9px] px-4 text-sm sm:flex-none ${
-      actif ? 'bg-white font-bold text-encre shadow-[0_1px_3px_rgba(22,24,29,0.12)]' : 'font-semibold text-[#4A5060]'
+      actif ? 'bg-carte font-bold text-encre shadow-[0_1px_3px_rgba(22,24,29,0.12)]' : 'font-semibold text-gris'
     }`
 
   return (
@@ -393,7 +393,7 @@ export default function AdminPlanning() {
       titre="Planning de l'équipe"
       actions={
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-          <div role="group" aria-label="Affichage" className="flex flex-1 rounded-xl bg-[#E8E9EE] p-1 sm:flex-none">
+          <div role="group" aria-label="Affichage" className="flex flex-1 rounded-xl bg-ligne p-1 sm:flex-none">
             <button type="button" aria-pressed={vue === 'equipe'} onClick={() => vue !== 'equipe' && changerPlage(() => setParams({}))} className={onglet(vue === 'equipe')}>
               <span className="sm:hidden">Équipe</span>
               <span className="hidden sm:inline">Toute l'équipe</span>
@@ -406,7 +406,7 @@ export default function AdminPlanning() {
           <button
             type="button"
             onClick={() => naviguer(lienPdf)}
-            className="flex h-12 items-center justify-center rounded-xl border border-[#C9CCD4] bg-white px-4 font-semibold hover:bg-fond"
+            className="flex h-12 items-center justify-center rounded-xl border border-ligne-forte bg-carte px-4 font-semibold hover:bg-fond"
           >
             Exporter en PDF
           </button>
@@ -416,7 +416,7 @@ export default function AdminPlanning() {
       <div className="flex flex-col gap-3 pb-40 sm:pb-24">
         <div className="flex flex-wrap items-center gap-2">
           {vue === 'employe' && emp && (
-            <div className="flex items-center gap-1 rounded-xl border border-ligne bg-white p-1">
+            <div className="flex items-center gap-1 rounded-xl border border-ligne bg-carte p-1">
               <Fleche
                 sens="gauche"
                 aria-label="Employé précédent"
@@ -453,7 +453,7 @@ export default function AdminPlanning() {
           )}
 
           {vue === 'employe' && (
-            <div role="group" aria-label="Période" className="flex rounded-xl bg-[#E8E9EE] p-1">
+            <div role="group" aria-label="Période" className="flex rounded-xl bg-ligne p-1">
               <button type="button" aria-pressed={periode === 'semaine'} onClick={() => changerPeriode('semaine')} className={onglet(periode === 'semaine')}>
                 Semaine
               </button>
@@ -463,7 +463,7 @@ export default function AdminPlanning() {
             </div>
           )}
 
-          <div className="flex items-center gap-1 rounded-xl border border-ligne bg-white p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-ligne bg-carte p-1">
             <Fleche sens="gauche" aria-label={parMois ? 'Mois précédent' : 'Semaine précédente'} onClick={() => deplacer(-1)} />
             <button type="button" onClick={() => deplacer(0)} title="Revenir à aujourd'hui" className="h-10 rounded-lg px-2 font-bold whitespace-nowrap hover:bg-fond">
               {titrePeriode}
@@ -484,7 +484,7 @@ export default function AdminPlanning() {
                   setFiltreEmploye('')
                   setSelection(new Set())
                 }}
-                className="h-12 rounded-xl border border-[#C9CCD4] bg-white px-3 text-sm font-semibold"
+                className="h-12 rounded-xl border border-ligne-forte bg-carte px-3 text-sm font-semibold"
               >
                 <option value="">Toutes les équipes</option>
                 {equipes.map((x) => (
@@ -504,7 +504,7 @@ export default function AdminPlanning() {
                   setFiltreEmploye(ev.target.value)
                   setSelection(new Set())
                 }}
-                className="h-12 max-w-[11rem] rounded-xl border border-[#C9CCD4] bg-white px-3 text-sm font-semibold"
+                className="h-12 max-w-[11rem] rounded-xl border border-ligne-forte bg-carte px-3 text-sm font-semibold"
               >
                 <option value="">Tous les employés</option>
                 {membres.map((p) => (
@@ -516,7 +516,7 @@ export default function AdminPlanning() {
               <button
                 type="button"
                 onClick={() => void copierSemainePrecedente()}
-                className="h-12 rounded-xl border border-[#C9CCD4] bg-white px-4 text-sm font-bold hover:bg-fond sm:ml-auto"
+                className="h-12 rounded-xl border border-ligne-forte bg-carte px-4 text-sm font-bold hover:bg-fond sm:ml-auto"
               >
                 Copier la semaine précédente
               </button>
@@ -527,14 +527,14 @@ export default function AdminPlanning() {
         <Palette modeles={modeles} pinceau={pinceau} selection={selection.size} onChoisir={choisirPalette} onGerer={() => setFenetre('modeles')} />
 
         {selection.size > 0 && (
-          <div className="hidden flex-wrap items-center gap-2 rounded-xl border border-marque bg-[#FFF4F2] px-4 py-2 sm:flex">
-            <span className="mr-auto font-bold text-marque-fonce">
+          <div className="hidden flex-wrap items-center gap-2 rounded-xl border border-marque bg-marque-doux px-4 py-2 sm:flex">
+            <span className="mr-auto font-bold text-marque-texte">
               {selection.size} case{selection.size > 1 ? 's' : ''} choisie{selection.size > 1 ? 's' : ''}
             </span>
-            <button type="button" onClick={() => setFenetre('creneaux')} className="h-10 rounded-lg border border-[#C9CCD4] bg-white px-3 text-sm font-bold hover:bg-fond">
+            <button type="button" onClick={() => setFenetre('creneaux')} className="h-10 rounded-lg border border-ligne-forte bg-carte px-3 text-sm font-bold hover:bg-fond">
               Heures et note…
             </button>
-            <button type="button" onClick={() => setSelection(new Set())} className="h-10 rounded-lg px-3 text-sm font-bold text-marque-fonce hover:bg-white">
+            <button type="button" onClick={() => setSelection(new Set())} className="h-10 rounded-lg px-3 text-sm font-bold text-marque-texte hover:bg-carte">
               Annuler la sélection
             </button>
           </div>
@@ -543,7 +543,7 @@ export default function AdminPlanning() {
         {grille.message && (
           <p
             role={grille.message.type === 'erreur' ? 'alert' : 'status'}
-            className={`rounded-lg px-3 py-2 text-sm ${grille.message.type === 'erreur' ? 'bg-red-50 text-red-800' : 'bg-[#DDF5E6] text-[#145C32]'}`}
+            className={`rounded-lg px-3 py-2 text-sm ${grille.message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}
           >
             {grille.message.texte}
           </p>

@@ -54,7 +54,7 @@ export function BoutonInstaller() {
         onClick={async () => {
           if (!(await inst.installer())) setAide(true)
         }}
-        className="flex h-10 items-center gap-1.5 rounded-lg bg-marque-doux px-3 text-sm font-bold text-marque-fonce hover:bg-[#FBDCD8]"
+        className="flex h-10 items-center gap-1.5 rounded-lg bg-marque-doux px-3 text-sm font-bold text-marque-texte hover:bg-marque-doux"
       >
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
@@ -79,7 +79,7 @@ export function CarteInstallation() {
   const [aide, setAide] = useState(false)
   if (inst.installee) return null
   return (
-    <section className="rounded-2xl border border-ligne bg-white p-5">
+    <section className="rounded-2xl border border-ligne bg-carte p-5">
       <h2 className="text-lg font-extrabold">Installer l'application</h2>
       <p className="mt-1 text-sm text-gris">
         Ajoutez le planning sur votre écran d'accueil : il s'ouvre comme une application, même sans connexion.

@@ -50,9 +50,9 @@ export default function OngletCompteurs({
         {soldes === null ? (
           <p className="text-gris">Chargement…</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-ligne bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-ligne bg-carte">
             <table className="w-full min-w-[560px] border-collapse text-sm">
-              <thead className="bg-[#F8F9FB] text-left text-[13px] text-gris">
+              <thead className="bg-doux text-left text-[13px] text-gris">
                 <tr>
                   <th className="px-3 py-2.5 font-semibold">Employé</th>
                   <th className="px-3 py-2.5 font-semibold">Acquis</th>
@@ -76,7 +76,7 @@ export default function OngletCompteurs({
                       <td className="px-3 py-2.5">{texteJours(-s.pris)}</td>
                       <td className="px-3 py-2.5">{Number(s.corrections) ? texteJours(s.corrections, true) : '—'}</td>
                       <td
-                        className={`px-3 py-2.5 font-extrabold ${Number(s.restant) < 0 ? 'text-[#9B1C1C]' : 'text-[#145C32]'}`}
+                        className={`px-3 py-2.5 font-extrabold ${Number(s.restant) < 0 ? 'text-alerte-texte' : 'text-ok-texte'}`}
                       >
                         {texteJours(s.restant)}
                       </td>
@@ -85,7 +85,7 @@ export default function OngletCompteurs({
                           type="button"
                           onClick={() => setChoisi(e.id)}
                           aria-label={`Corriger le solde de ${e.prenom} ${e.nom}`}
-                          className="h-9 rounded-lg border border-[#C9CCD4] bg-white px-3 text-[13px] font-bold hover:bg-fond"
+                          className="h-9 rounded-lg border border-ligne-forte bg-carte px-3 text-[13px] font-bold hover:bg-fond"
                         >
                           Corriger
                         </button>
@@ -175,7 +175,7 @@ function PanneauCorrection({
   return (
     <aside
       aria-label={`Solde de ${p.prenom} ${p.nom}`}
-      className="flex w-full flex-col gap-3 rounded-2xl border border-ligne bg-white p-4 shadow-[0_12px_32px_rgba(22,24,29,0.08)] lg:w-[380px] lg:shrink-0"
+      className="flex w-full flex-col gap-3 rounded-2xl border border-ligne bg-carte p-4 shadow-[0_12px_32px_rgba(22,24,29,0.08)] lg:w-[380px] lg:shrink-0"
     >
       <div className="flex items-center gap-2">
         <h2 className="mr-auto text-lg font-extrabold">
@@ -199,7 +199,7 @@ function PanneauCorrection({
           type="button"
           disabled={!depuis || depuis === solde.depuis}
           onClick={() => void changerDepuis()}
-          className="h-12 rounded-xl border border-[#C9CCD4] px-3 text-sm font-bold hover:bg-fond disabled:opacity-50"
+          className="h-12 rounded-xl border border-ligne-forte px-3 text-sm font-bold hover:bg-fond disabled:opacity-50"
         >
           Changer
         </button>
@@ -234,7 +234,7 @@ function PanneauCorrection({
           />
         </label>
         {jours && valeur === null && (
-          <p className="text-sm font-semibold text-red-800">Nombre de jours invalide (ex. : 2,5 ou -1,25).</p>
+          <p className="text-sm font-semibold text-alerte-texte">Nombre de jours invalide (ex. : 2,5 ou -1,25).</p>
         )}
         <button type="submit" disabled={envoi || !valeur || !motif.trim()} className={boutonPrincipal}>
           Ajouter la correction
@@ -262,7 +262,7 @@ function PanneauCorrection({
                 type="button"
                 onClick={() => void supprimer(c)}
                 aria-label={`Supprimer la correction ${c.motif}`}
-                className="h-8 rounded px-1.5 text-xs font-semibold text-[#9B1C1C] hover:bg-red-50"
+                className="h-8 rounded px-1.5 text-xs font-semibold text-alerte-texte hover:bg-alerte-doux"
               >
                 Suppr.
               </button>

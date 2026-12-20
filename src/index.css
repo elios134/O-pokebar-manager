@@ -1,30 +1,147 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --color-encre: #16181d;
-  --color-gris: #5b6170;
-  --color-ligne: #e3e5ea;
-  --color-fond: #f4f5f7;
-  --color-marque: #c2453b;
-  --color-marque-fonce: #9a3129;
-  --color-nuit: #3b1a17;
-  --color-marque-doux: #fdecea;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-titre: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-fond: var(--c-fond);
+  --color-carte: var(--c-carte);
+  --color-doux: var(--c-doux);
+  --color-ligne: var(--c-ligne);
+  --color-ligne-forte: var(--c-ligne-forte);
+  --color-encre: var(--c-encre);
+  --color-gris: var(--c-gris);
+  --color-gris-clair: var(--c-gris-clair);
+  --color-marque: var(--c-marque);
+  --color-marque-fonce: var(--c-marque-fonce);
+  --color-marque-doux: var(--c-marque-doux);
+  --color-marque-texte: var(--c-marque-texte);
+  --color-sur-marque: var(--c-sur-marque);
+  --color-nuit: var(--c-nuit);
   --color-corail: #f1766c;
+  --color-rose: #d6457e;
+  --color-ok: var(--c-ok);
+  --color-ok-fonce: var(--c-ok-fonce);
+  --color-ok-doux: var(--c-ok-doux);
+  --color-ok-texte: var(--c-ok-texte);
+  --color-alerte: var(--c-alerte);
+  --color-alerte-fonce: var(--c-alerte-fonce);
+  --color-alerte-doux: var(--c-alerte-doux);
+  --color-alerte-texte: var(--c-alerte-texte);
+  --color-alerte-bord: var(--c-alerte-bord);
+  --color-attention: var(--c-attention);
+  --color-attention-doux: var(--c-attention-doux);
+  --color-attention-texte: var(--c-attention-texte);
+  --color-attention-bord: var(--c-attention-bord);
+  --color-info: var(--c-info);
+  --color-info-doux: var(--c-info-doux);
+  --color-info-texte: var(--c-info-texte);
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.5rem;
+}
+
+/* Couleurs du mode clair (par défaut). */
+:root {
+  color-scheme: light;
+  --c-fond: #f6f3f0;
+  --c-carte: #ffffff;
+  --c-doux: #f0ebe7;
+  --c-ligne: #e7e1dc;
+  --c-ligne-forte: #d6cdc7;
+  --c-encre: #1a1716;
+  --c-gris: #6b6460;
+  --c-gris-clair: #8a827d;
+  --c-marque: #c2453b;
+  --c-marque-fonce: #9a3129;
+  --c-marque-doux: #fbe3df;
+  --c-marque-texte: #7a221b;
+  --c-sur-marque: #ffffff;
+  --c-nuit: #3b1a17;
+  --c-ok: #2f8f55;
+  --c-ok-fonce: #1d6b3a;
+  --c-ok-doux: #e5f3e9;
+  --c-ok-texte: #1d6b3a;
+  --c-alerte: #b42318;
+  --c-alerte-fonce: #912018;
+  --c-alerte-doux: #fde7e4;
+  --c-alerte-texte: #9b1c1c;
+  --c-alerte-bord: #f1b4b4;
+  --c-attention: #d9822b;
+  --c-attention-doux: #fff3d6;
+  --c-attention-texte: #8a5a00;
+  --c-attention-bord: #f2d49a;
+  --c-info: #3b76c4;
+  --c-info-doux: #e3eef9;
+  --c-info-texte: #1f4e8c;
+  --c-ombre: rgba(26, 23, 22, 0.12);
+}
+
+/* Mode sombre : suit le réglage du téléphone ou de l'ordinateur. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --c-fond: #121010;
+    --c-carte: #1e1b1a;
+    --c-doux: #2a2523;
+    --c-ligne: #332d2b;
+    --c-ligne-forte: #4a423f;
+    --c-encre: #f4efec;
+    --c-gris: #a39a95;
+    --c-gris-clair: #8f8681;
+    --c-marque: #f1766c;
+    --c-marque-fonce: #ff8f86;
+    --c-marque-doux: #4a2420;
+    --c-marque-texte: #ffd9d3;
+    --c-sur-marque: #1a1716;
+    --c-nuit: #4a2420;
+    --c-ok: #4cc27a;
+    --c-ok-fonce: #6fd394;
+    --c-ok-doux: #1a3324;
+    --c-ok-texte: #a8e2bd;
+    --c-alerte: #e5534b;
+    --c-alerte-fonce: #f2766f;
+    --c-alerte-doux: #45201c;
+    --c-alerte-texte: #ffb4ab;
+    --c-alerte-bord: #7a302a;
+    --c-attention: #f0a04b;
+    --c-attention-doux: #3d3015;
+    --c-attention-texte: #f5c860;
+    --c-attention-bord: #5a4520;
+    --c-info: #6ea8ff;
+    --c-info-doux: #1c2c42;
+    --c-info-texte: #b9d4f7;
+    --c-ombre: rgba(0, 0, 0, 0.5);
+  }
 }
 
 body {
   @apply bg-fond text-encre antialiased;
 }
 
+h1,
+h2,
+h3,
+.titre {
+  font-family: var(--font-titre);
+  letter-spacing: -0.01em;
+}
+
+/* Champs de saisie : fond de carte, lisibles dans les deux modes. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+select,
+textarea {
+  background-color: var(--c-carte);
+  color: var(--c-encre);
+}
+
 /* ---------- Calendrier (FullCalendar) aux couleurs de l'app ---------- */
 .fc {
-  --fc-border-color: #eef0f3;
-  --fc-today-bg-color: #fff4f2;
+  --fc-border-color: var(--c-ligne);
+  --fc-today-bg-color: var(--c-marque-doux);
   --fc-now-indicator-color: #d6457e;
-  --fc-page-bg-color: #ffffff;
-  --fc-neutral-bg-color: #f8f9fb;
-  --fc-list-event-hover-bg-color: #f4f5f7;
+  --fc-page-bg-color: var(--c-carte);
+  --fc-neutral-bg-color: var(--c-doux);
+  --fc-list-event-hover-bg-color: var(--c-doux);
   font-size: 13px;
 }
 .fc .fc-col-header-cell-cushion,
@@ -47,7 +164,7 @@ body {
   cursor: pointer;
 }
 .fc .fc-list-day-cushion {
-  background: #f8f9fb;
+  background: var(--c-doux);
 }
 .fc-theme-standard .fc-scrollgrid,
 .fc-theme-standard .fc-list {
@@ -56,7 +173,8 @@ body {
 
 /* Barre d'outils du calendrier */
 .fc .fc-toolbar-title {
-  font-size: 16px;
+  font-family: var(--font-titre);
+  font-size: 18px;
   font-weight: 700;
 }
 .fc .fc-toolbar-title::first-letter {
@@ -67,30 +185,30 @@ body {
   font-size: 13px;
   font-weight: 600;
   min-height: 40px;
-  border-radius: 9px;
-  background: #ffffff;
-  border-color: #c9ccd4;
+  border-radius: 12px;
+  background: var(--c-carte);
+  border-color: var(--c-ligne-forte);
   color: var(--color-encre);
   text-transform: capitalize;
 }
 .fc .fc-button:hover {
-  background: var(--color-fond);
-  color: var(--color-encre);
-  border-color: #c9ccd4;
+  background: var(--c-doux);
+  color: var(--c-encre);
+  border-color: var(--c-ligne-forte);
 }
 .fc .fc-button-primary:not(:disabled).fc-button-active,
 .fc .fc-button-primary:not(:disabled):active {
   background: var(--color-marque);
   border-color: var(--color-marque);
-  color: #ffffff;
+  color: var(--c-sur-marque);
 }
 .fc .fc-button-primary:disabled {
-  background: #ffffff;
-  border-color: #e3e5ea;
-  color: #9aa0ac;
+  background: var(--c-carte);
+  border-color: var(--c-ligne);
+  color: var(--c-gris-clair);
 }
 .fc .fc-button:focus {
-  box-shadow: 0 0 0 3px #f6c3bd !important;
+  box-shadow: 0 0 0 3px var(--c-marque-doux) !important;
 }
 .fc .fc-toolbar.fc-header-toolbar {
   margin-bottom: 12px;

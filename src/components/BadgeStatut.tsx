@@ -1,9 +1,9 @@
 import type { StatutConge } from '../lib/types'
 
 const STYLES: Record<StatutConge, { texte: string; classe: string }> = {
-  en_attente: { texte: 'En attente', classe: 'bg-[#FFF1C2] text-[#6B4E00]' },
-  accepte: { texte: 'Accepté', classe: 'bg-[#DDF5E6] text-[#145C32]' },
-  refuse: { texte: 'Refusé', classe: 'bg-[#FDE2E2] text-[#9B1C1C]' },
+  en_attente: { texte: 'En attente', classe: 'bg-attention-doux text-attention-texte' },
+  accepte: { texte: 'Accepté', classe: 'bg-ok-doux text-ok-texte' },
+  refuse: { texte: 'Refusé', classe: 'bg-alerte-doux text-alerte-texte' },
 }
 
 export default function BadgeStatut({ statut }: { statut: StatutConge }) {

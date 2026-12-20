@@ -28,7 +28,7 @@ export default function NouveauMotDePasse() {
     return (
       <PageAccueilSimple titre="Lien expiré">
         <p className="mb-4 text-[15px] text-gris">Ce lien n'est plus valable. Faites une nouvelle demande.</p>
-        <Link to="/mot-de-passe-oublie" className="font-semibold text-marque-fonce hover:underline">
+        <Link to="/mot-de-passe-oublie" className="font-semibold text-marque-texte hover:underline">
           Recevoir un nouveau lien
         </Link>
       </PageAccueilSimple>
@@ -53,9 +53,9 @@ export default function NouveauMotDePasse() {
         <p className="text-[15px] text-gris">Bonjour {profil.prenom}, choisissez votre nouveau mot de passe.</p>
         <ChampMotDePasse libelle="Nouveau mot de passe" valeur={mdp} onChange={setMdp} autoComplete="new-password" minLength={8} aide="8 caractères minimum." />
         <ChampMotDePasse libelle="Confirmer" valeur={confirmation} onChange={setConfirmation} autoComplete="new-password" minLength={8} />
-        {differents && <p className="-mt-2 text-sm font-semibold text-red-800">Les deux mots de passe ne sont pas identiques.</p>}
+        {differents && <p className="-mt-2 text-sm font-semibold text-alerte-texte">Les deux mots de passe ne sont pas identiques.</p>}
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}

@@ -66,7 +66,7 @@ export default function OngletMesArrets({ employeId }: { employeId: string }) {
       <button
         type="button"
         onClick={() => setDeclarer(true)}
-        className="mb-4 flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce sm:text-[15px]"
+        className="mb-4 flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce sm:text-[15px]"
       >
         <IconePlus />
         Déclarer un arrêt maladie
@@ -76,7 +76,7 @@ export default function OngletMesArrets({ employeId }: { employeId: string }) {
       {arrets === null ? (
         <p className="text-gris">Chargement…</p>
       ) : arrets.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+        <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
           Aucun arrêt maladie déclaré.
         </div>
       ) : (
@@ -84,19 +84,19 @@ export default function OngletMesArrets({ employeId }: { employeId: string }) {
           {arrets.map((a) => {
             const jours = nbJours(a.debut, a.fin)
             return (
-              <li key={a.id} className="flex flex-col gap-2 rounded-2xl border border-ligne bg-white p-4">
+              <li key={a.id} className="flex flex-col gap-2 rounded-2xl border border-ligne bg-carte p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="mr-auto font-bold first-letter:uppercase">{formatPeriode(a.debut, a.fin)}</span>
                   {a.recu_le ? (
-                    <span className="rounded-full bg-[#DDF5E6] px-2.5 py-1 text-xs font-bold text-[#145C32]">
+                    <span className="rounded-full bg-ok-doux px-2.5 py-1 text-xs font-bold text-ok-texte">
                       Arrêt reçu
                     </span>
                   ) : a.photo ? (
-                    <span className="rounded-full bg-[#E6EEFB] px-2.5 py-1 text-xs font-bold text-[#1D4E9E]">
+                    <span className="rounded-full bg-info-doux px-2.5 py-1 text-xs font-bold text-info-texte">
                       Envoyé
                     </span>
                   ) : (
-                    <span className="rounded-full bg-[#FFF1C2] px-2.5 py-1 text-xs font-bold text-[#6B4E00]">
+                    <span className="rounded-full bg-attention-doux px-2.5 py-1 text-xs font-bold text-attention-texte">
                       Arrêt de travail à envoyer
                     </span>
                   )}
@@ -112,7 +112,7 @@ export default function OngletMesArrets({ employeId }: { employeId: string }) {
                     </a>
                   )}
                   {!a.recu_le && (
-                    <label className="flex h-10 cursor-pointer items-center rounded-lg border border-[#C9CCD4] px-3 text-sm font-semibold hover:bg-fond">
+                    <label className="flex h-10 cursor-pointer items-center rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond">
                       {a.photo ? "Remplacer l'arrêt de travail" : "Ajouter l'arrêt de travail"}
                       <input
                         type="file"
@@ -126,7 +126,7 @@ export default function OngletMesArrets({ employeId }: { employeId: string }) {
                     <button
                       type="button"
                       onClick={() => void retirer(a)}
-                      className="ml-auto h-10 rounded-lg px-2 text-sm font-semibold text-[#9B1C1C] hover:bg-red-50"
+                      className="ml-auto h-10 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
                     >
                       Retirer
                     </button>

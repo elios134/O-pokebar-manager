@@ -80,7 +80,7 @@ const Calendrier = forwardRef<FullCalendar, CalendarOptions>(function Calendrier
   const mobile = useEstMobile()
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-ligne bg-white p-2 sm:p-4">
+    <div className="overflow-hidden rounded-2xl border border-ligne bg-carte p-2 sm:p-4">
       <FullCalendar
         key={mobile ? 'mobile' : 'bureau'}
         ref={ref}

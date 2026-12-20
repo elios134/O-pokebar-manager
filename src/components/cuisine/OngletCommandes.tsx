@@ -93,7 +93,7 @@ export default function OngletCommandes({ admin, moi, profils }: { admin: boolea
     <div className="flex flex-col gap-4">
       <form
         onSubmit={ajouter}
-        className={`grid gap-2 rounded-2xl border border-ligne bg-white p-4 sm:items-end ${fournisseurs.length ? 'sm:grid-cols-[2fr_1fr_2fr_2fr_auto]' : 'sm:grid-cols-[2fr_1fr_2fr_auto]'}`}
+        className={`grid gap-2 rounded-2xl border border-ligne bg-carte p-4 sm:items-end ${fournisseurs.length ? 'sm:grid-cols-[2fr_1fr_2fr_2fr_auto]' : 'sm:grid-cols-[2fr_1fr_2fr_auto]'}`}
       >
         <label className="flex flex-col gap-1 text-sm font-semibold">
           Produit
@@ -142,7 +142,7 @@ export default function OngletCommandes({ admin, moi, profils }: { admin: boolea
         <button
           type="submit"
           disabled={envoi || !produit.trim()}
-          className="h-12 rounded-xl bg-marque px-5 font-bold text-white hover:bg-marque-fonce disabled:opacity-50 sm:h-11"
+          className="h-12 rounded-xl bg-marque px-5 font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50 sm:h-11"
         >
           Ajouter
         </button>
@@ -151,7 +151,7 @@ export default function OngletCommandes({ admin, moi, profils }: { admin: boolea
       {message && (
         <p
           role={message.type === 'erreur' ? 'alert' : 'status'}
-          className={`rounded-lg px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-red-50 text-red-800' : 'bg-[#DDF5E6] text-[#145C32]'}`}
+          className={`rounded-lg px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}
         >
           {message.texte}
         </p>
@@ -173,7 +173,7 @@ export default function OngletCommandes({ admin, moi, profils }: { admin: boolea
                 {titre} <span className="font-semibold text-gris">({liste.length})</span>
               </h2>
               {liste.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-5 text-center text-sm text-gris">
+                <p className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-5 text-center text-sm text-gris">
                   Rien à commander.
                 </p>
               ) : (
@@ -188,7 +188,7 @@ export default function OngletCommandes({ admin, moi, profils }: { admin: boolea
                           </li>
                         )}
                       <li
-                        className={`flex flex-wrap items-center gap-2 rounded-xl border border-ligne bg-white p-3 ${statut === 'recu' ? 'opacity-70' : ''}`}
+                        className={`flex flex-wrap items-center gap-2 rounded-xl border border-ligne bg-carte p-3 ${statut === 'recu' ? 'opacity-70' : ''}`}
                       >
                         <div className="mr-auto min-w-0">
                           <div className="font-bold">
@@ -209,7 +209,7 @@ export default function OngletCommandes({ admin, moi, profils }: { admin: boolea
                           <button
                             type="button"
                             onClick={() => void changer(c, 'commande')}
-                            className="h-10 rounded-lg bg-[#1F7A45] px-3 text-sm font-bold text-white hover:bg-[#145C32]"
+                            className="h-10 rounded-lg bg-ok px-3 text-sm font-bold text-sur-marque hover:bg-ok-fonce"
                           >
                             Commandé
                           </button>
@@ -218,7 +218,7 @@ export default function OngletCommandes({ admin, moi, profils }: { admin: boolea
                           <button
                             type="button"
                             onClick={() => void changer(c, 'recu')}
-                            className="h-10 rounded-lg bg-[#1F7A45] px-3 text-sm font-bold text-white hover:bg-[#145C32]"
+                            className="h-10 rounded-lg bg-ok px-3 text-sm font-bold text-sur-marque hover:bg-ok-fonce"
                           >
                             Reçu
                           </button>
@@ -228,7 +228,7 @@ export default function OngletCommandes({ admin, moi, profils }: { admin: boolea
                             type="button"
                             onClick={() => void retirer(c)}
                             aria-label={`Retirer ${c.produit}`}
-                            className="h-10 rounded-lg px-2 text-sm font-semibold text-[#9B1C1C] hover:bg-red-50"
+                            className="h-10 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
                           >
                             Retirer
                           </button>

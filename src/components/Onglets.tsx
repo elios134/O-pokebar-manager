@@ -14,7 +14,7 @@ export default function Onglets<T extends string>({
   return (
     <div
       role="tablist"
-      className={`mb-4 flex gap-1 overflow-x-auto rounded-xl bg-[#E8E9EE] p-1 ${large ? 'w-full sm:w-fit' : 'w-fit max-w-full'}`}
+      className={`mb-4 flex gap-1 overflow-x-auto rounded-xl bg-ligne p-1 ${large ? 'w-full sm:w-fit' : 'w-fit max-w-full'}`}
     >
       {onglets.map((o) => (
         <button
@@ -24,7 +24,7 @@ export default function Onglets<T extends string>({
           aria-selected={actif === o.id}
           onClick={() => onChoisir(o.id)}
           className={`h-10 shrink-0 rounded-lg px-3 text-sm whitespace-nowrap sm:px-4 ${large ? 'flex-1 sm:flex-none' : ''} ${
-            actif === o.id ? 'bg-white font-bold shadow-sm' : 'font-semibold text-[#4A5060]'
+            actif === o.id ? 'bg-carte font-bold shadow-sm' : 'font-semibold text-gris'
           }`}
         >
           {o.texte}

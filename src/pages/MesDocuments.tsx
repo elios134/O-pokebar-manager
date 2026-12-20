@@ -44,7 +44,7 @@ export default function MesDocuments() {
 
   const visibles = (documents ?? []).filter((d) => !filtre || d.type === filtre)
   const puce = (actif: boolean) =>
-    `h-9 rounded-full px-3.5 text-[13px] ${actif ? 'bg-encre font-bold text-white' : 'border border-[#C9CCD4] bg-white font-semibold'}`
+    `h-9 rounded-full px-3.5 text-[13px] ${actif ? 'bg-encre font-bold text-fond' : 'border border-ligne-forte bg-carte font-semibold'}`
 
   return (
     <Gabarit titre="Mes documents">
@@ -69,16 +69,16 @@ export default function MesDocuments() {
       {documents === null ? (
         <p className="text-gris">Chargement…</p>
       ) : visibles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+        <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
           Aucun document pour le moment. Votre responsable les déposera ici.
         </div>
       ) : (
         <ul className="flex flex-col gap-2 sm:max-w-2xl">
           {visibles.map((d) => (
-            <li key={d.id} className="flex items-center gap-3 rounded-2xl border border-ligne bg-white p-3">
+            <li key={d.id} className="flex items-center gap-3 rounded-2xl border border-ligne bg-carte p-3">
               <span
                 className={`flex size-10 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold ${
-                  d.type === 'contrat' ? 'bg-[#E6EEFB] text-[#1D4E9E]' : 'bg-marque-doux text-marque-fonce'
+                  d.type === 'contrat' ? 'bg-info-doux text-info-texte' : 'bg-marque-doux text-marque-texte'
                 }`}
               >
                 {estPdf(d.chemin) ? 'PDF' : 'IMG'}
@@ -87,7 +87,7 @@ export default function MesDocuments() {
                 <div className="font-bold">
                   {d.titre}
                   {!d.vu_le && (
-                    <span className="ml-2 rounded-full bg-marque px-2 py-0.5 text-[11px] font-extrabold text-white">
+                    <span className="ml-2 rounded-full bg-marque px-2 py-0.5 text-[11px] font-extrabold text-sur-marque">
                       Nouveau
                     </span>
                   )}
@@ -100,7 +100,7 @@ export default function MesDocuments() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => ouvert(d)}
-                  className="flex h-11 items-center rounded-lg border border-[#C9CCD4] px-3 text-sm font-bold text-encre hover:bg-fond"
+                  className="flex h-11 items-center rounded-lg border border-ligne-forte px-3 text-sm font-bold text-encre hover:bg-fond"
                 >
                   Ouvrir
                 </a>

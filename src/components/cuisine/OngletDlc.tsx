@@ -10,9 +10,9 @@ const fmtDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numer
 const date = (j: string) => fmtDate.format(dateDuJour(j))
 
 function etiquetteDlc(jours: number) {
-  if (jours < 0) return { texte: `Dépassée de ${-jours} j`, classe: 'bg-[#FDE2E2] text-[#9B1C1C]' }
-  if (jours === 0) return { texte: "Aujourd'hui", classe: 'bg-[#FDE2E2] text-[#9B1C1C]' }
-  if (jours === 1) return { texte: 'Demain', classe: 'bg-[#FFF1C2] text-[#6B4E00]' }
+  if (jours < 0) return { texte: `Dépassée de ${-jours} j`, classe: 'bg-alerte-doux text-alerte-texte' }
+  if (jours === 0) return { texte: "Aujourd'hui", classe: 'bg-alerte-doux text-alerte-texte' }
+  if (jours === 1) return { texte: 'Demain', classe: 'bg-attention-doux text-attention-texte' }
   return { texte: `Dans ${jours} j`, classe: 'bg-fond text-encre' }
 }
 
@@ -63,7 +63,7 @@ export default function OngletDlc() {
         <button
           type="button"
           onClick={() => setAjout(true)}
-          className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce"
+          className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce"
         >
           <IconePlus />
           Ajouter un produit
@@ -73,7 +73,7 @@ export default function OngletDlc() {
       {message && (
         <p
           role={message.type === 'erreur' ? 'alert' : 'status'}
-          className={`rounded-lg px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-red-50 text-red-800' : 'bg-[#DDF5E6] text-[#145C32]'}`}
+          className={`rounded-lg px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}
         >
           {message.texte}
         </p>
@@ -82,14 +82,14 @@ export default function OngletDlc() {
       {produits === null ? (
         <p className="text-gris">Chargement…</p>
       ) : produits.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">Aucun produit suivi pour le moment.</div>
+        <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">Aucun produit suivi pour le moment.</div>
       ) : (
         <ul className="grid gap-2 lg:grid-cols-2">
           {produits.map((p) => {
             const e = etiquetteDlc(joursAvantDlc(p.dlc, aujourdhui))
             const photo = p.photo ? photos[p.photo] : undefined
             return (
-              <li key={p.id} className="flex items-center gap-3 rounded-2xl border border-ligne bg-white p-3">
+              <li key={p.id} className="flex items-center gap-3 rounded-2xl border border-ligne bg-carte p-3">
                 {photo ? (
                   <button
                     type="button"
@@ -113,7 +113,7 @@ export default function OngletDlc() {
                 <button
                   type="button"
                   onClick={() => void retirer(p)}
-                  className="h-10 shrink-0 rounded-lg border border-[#C9CCD4] px-3 text-sm font-semibold hover:bg-fond"
+                  className="h-10 shrink-0 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond"
                 >
                   Utilisé / jeté
                 </button>
@@ -185,7 +185,7 @@ function FenetreProduit({ onFermer, onAjoute }: { onFermer: () => void; onAjoute
   return (
     <Fenetre titre="Ajouter un produit" onFermer={onFermer}>
       <form onSubmit={ajouter} className="flex flex-col gap-4">
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#C9CCD4] bg-fond p-4 text-sm font-semibold text-marque-fonce">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ligne-forte bg-fond p-4 text-sm font-semibold text-marque-texte">
           {apercu ? <img src={apercu} alt="Photo de l'étiquette" className="max-h-48 rounded-lg object-contain" /> : null}
           {apercu ? 'Changer la photo' : "Prendre en photo l'étiquette (facultatif)"}
           <input
@@ -211,7 +211,7 @@ function FenetreProduit({ onFermer, onAjoute }: { onFermer: () => void; onAjoute
           </label>
         </div>
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}

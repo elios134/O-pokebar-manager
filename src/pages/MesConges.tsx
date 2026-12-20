@@ -64,7 +64,7 @@ export default function MesConges() {
           <button
             type="button"
             onClick={() => setDemande(true)}
-            className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce sm:text-[15px]"
+            className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce sm:text-[15px]"
           >
             <IconePlus />
             Demander un congé
@@ -86,7 +86,7 @@ export default function MesConges() {
             <p
               role={message.type === 'erreur' ? 'alert' : 'status'}
               className={`mb-4 rounded-lg px-3 py-2 text-sm ${
-                message.type === 'erreur' ? 'bg-red-50 text-red-800' : 'bg-[#DDF5E6] text-[#145C32]'
+                message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'
               }`}
             >
               {message.texte}
@@ -96,13 +96,13 @@ export default function MesConges() {
           {conges === null ? (
             <p className="text-gris">Chargement…</p>
           ) : conges.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+            <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
               Vous n'avez encore fait aucune demande de congé.
             </div>
           ) : (
             <ul className="flex flex-col gap-3">
               {conges.map((c) => (
-                <li key={c.id} className="rounded-2xl border border-ligne bg-white p-4">
+                <li key={c.id} className="rounded-2xl border border-ligne bg-carte p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="mr-auto font-bold first-letter:uppercase">{formatPeriode(c.debut, c.fin)}</span>
                     <BadgeStatut statut={c.statut} />
@@ -122,7 +122,7 @@ export default function MesConges() {
                     <button
                       type="button"
                       onClick={() => void annuler(c)}
-                      className="mt-3 h-10 rounded-lg border border-[#C9CCD4] px-3 text-sm font-semibold hover:bg-fond"
+                      className="mt-3 h-10 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond"
                     >
                       Annuler la demande
                     </button>
@@ -217,7 +217,7 @@ function FenetreDemande({
             {nbJours(debut, fin)} jour{nbJours(debut, fin) > 1 ? 's' : ''}
           </p>
         ) : (
-          <p className="-mt-2 text-[13px] font-semibold text-red-800">
+          <p className="-mt-2 text-[13px] font-semibold text-alerte-texte">
             La date de fin doit être après la date de début.
           </p>
         )}
@@ -233,7 +233,7 @@ function FenetreDemande({
           />
         </label>
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}

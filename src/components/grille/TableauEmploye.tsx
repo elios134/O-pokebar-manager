@@ -17,8 +17,8 @@ const JOURS_LONGS = ['lundis', 'mardis', 'mercredis', 'jeudis', 'vendredis', 'sa
 function couleurTotal(total: number, contrat: number | null) {
   if (!total || !contrat) return 'bg-fond text-encre'
   const ecart = total - contrat
-  if (Math.abs(ecart) <= 2) return 'bg-[#DDF5E6] text-[#145C32]'
-  return ecart > 0 ? 'bg-marque-doux text-marque-fonce' : 'bg-[#FCE9C8] text-[#6B4100]'
+  if (Math.abs(ecart) <= 2) return 'bg-ok-doux text-ok-texte'
+  return ecart > 0 ? 'bg-marque-doux text-marque-texte' : 'bg-attention-doux text-attention-texte'
 }
 
 /** Planning d'un employé : une ligne par semaine, une colonne par jour (comme un calendrier dans un tableur). */
@@ -51,26 +51,26 @@ export default function TableauEmploye({
   )
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-ligne bg-white">
+    <div className="overflow-hidden rounded-2xl border border-ligne bg-carte">
       <table className="w-full table-fixed border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
-            <th className="hidden w-[120px] border-b border-ligne bg-[#F8F9FB] px-3 py-2 text-left text-xs font-bold text-gris sm:table-cell">
+            <th className="hidden w-[120px] border-b border-ligne bg-doux px-3 py-2 text-left text-xs font-bold text-gris sm:table-cell">
               Semaine
             </th>
             {JOURS.map((j, i) => (
-              <th key={j} scope="col" className={`border-b border-ligne p-0 sm:border-l ${i >= 5 ? 'bg-[#F1F2F5]' : 'bg-[#F8F9FB]'}`}>
+              <th key={j} scope="col" className={`border-b border-ligne p-0 sm:border-l ${i >= 5 ? 'bg-doux' : 'bg-doux'}`}>
                 <button
                   type="button"
                   onClick={() => onColonne(i)}
                   title={mois ? `Remplir tous les ${JOURS_LONGS[i]} du mois` : 'Remplir ce jour'}
-                  className="h-10 w-full text-xs font-extrabold tracking-wide text-gris uppercase hover:text-marque-fonce"
+                  className="h-10 w-full text-xs font-extrabold tracking-wide text-gris uppercase hover:text-marque-texte"
                 >
                   {j}
                 </button>
               </th>
             ))}
-            <th className="hidden w-[110px] border-b border-l border-ligne bg-[#F8F9FB] px-2 text-center text-xs font-bold text-gris sm:table-cell">
+            <th className="hidden w-[110px] border-b border-l border-ligne bg-doux px-2 text-center text-xs font-bold text-gris sm:table-cell">
               Total
             </th>
           </tr>
@@ -94,14 +94,14 @@ export default function TableauEmploye({
                     type="button"
                     onClick={() => onSemaine(s)}
                     title="Remplir toute la semaine"
-                    className="flex h-full w-full flex-col justify-center px-3 py-2 text-left hover:text-marque-fonce"
+                    className="flex h-full w-full flex-col justify-center px-3 py-2 text-left hover:text-marque-texte"
                   >
                     <span className="font-extrabold">{s.nom}</span>
                     <span className="text-xs font-medium text-gris">{s.dates}</span>
                   </button>
                 </th>
                 {s.cases.map(({ c, numero, horsPeriode }, colonne) => (
-                  <td key={c.cle} className="border-[#EEF0F3] p-0.5 sm:border-b sm:border-l sm:p-1">
+                  <td key={c.cle} className="border-ligne p-0.5 sm:border-b sm:border-l sm:p-1">
                     <Cellule
                       c={c}
                       nom={nom}
@@ -114,13 +114,13 @@ export default function TableauEmploye({
                     />
                   </td>
                 ))}
-                <td className="hidden border-b border-l border-[#EEF0F3] px-1 text-center sm:table-cell">{totalBadge(s)}</td>
+                <td className="hidden border-b border-l border-ligne px-1 text-center sm:table-cell">{totalBadge(s)}</td>
               </tr>
             </Fragment>
           ))}
         </tbody>
       </table>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-ligne bg-[#F8F9FB] px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-ligne bg-doux px-4 py-3 text-sm">
         <span className="font-extrabold">
           Total {mois ? 'du mois' : 'de la semaine'} : {texteHeures(totalPeriode)}
         </span>

@@ -48,7 +48,7 @@ export default function OngletFournisseurs({ admin }: { admin: boolean }) {
       <button
         type="button"
         onClick={() => setEdition('nouveau')}
-        className="flex h-11 w-fit items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce"
+        className="flex h-11 w-fit items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce"
       >
         <IconePlus />
         Ajouter un fournisseur
@@ -58,17 +58,17 @@ export default function OngletFournisseurs({ admin }: { admin: boolean }) {
       {fournisseurs === null ? (
         <p className="text-gris">Chargement…</p>
       ) : fournisseurs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+        <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
           Aucun fournisseur pour l'instant.
         </div>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {fournisseurs.map((f) => (
-            <li key={f.id} className="flex flex-col gap-2 rounded-2xl border border-ligne bg-white p-4">
+            <li key={f.id} className="flex flex-col gap-2 rounded-2xl border border-ligne bg-carte p-4">
               <div className="flex items-baseline gap-2">
                 <h2 className="mr-auto text-lg font-extrabold">{f.nom}</h2>
                 {!!aCommander[f.id] && (
-                  <span className="text-xs font-bold text-marque-fonce">{aCommander[f.id]} à commander</span>
+                  <span className="text-xs font-bold text-marque-texte">{aCommander[f.id]} à commander</span>
                 )}
               </div>
               {(f.produits || f.livraison) && (
@@ -82,7 +82,7 @@ export default function OngletFournisseurs({ admin }: { admin: boolean }) {
                 {f.telephone && (
                   <a
                     href={`tel:${f.telephone.replace(/\s/g, '')}`}
-                    className="flex h-11 flex-1 items-center justify-center rounded-lg bg-[#DDF5E6] px-3 text-sm font-bold text-[#145C32]"
+                    className="flex h-11 flex-1 items-center justify-center rounded-lg bg-ok-doux px-3 text-sm font-bold text-ok-texte"
                   >
                     Appeler {f.telephone}
                   </a>
@@ -90,7 +90,7 @@ export default function OngletFournisseurs({ admin }: { admin: boolean }) {
                 {f.email && (
                   <a
                     href={`mailto:${f.email}`}
-                    className="flex h-11 flex-1 items-center justify-center rounded-lg border border-[#C9CCD4] px-3 text-sm font-bold text-encre"
+                    className="flex h-11 flex-1 items-center justify-center rounded-lg border border-ligne-forte px-3 text-sm font-bold text-encre"
                   >
                     Email
                   </a>
@@ -98,7 +98,7 @@ export default function OngletFournisseurs({ admin }: { admin: boolean }) {
                 <button
                   type="button"
                   onClick={() => setEdition(f)}
-                  className="h-11 rounded-lg px-3 text-sm font-bold text-marque-fonce hover:bg-marque-doux"
+                  className="h-11 rounded-lg px-3 text-sm font-bold text-marque-texte hover:bg-marque-doux"
                 >
                   Modifier
                 </button>
@@ -107,7 +107,7 @@ export default function OngletFournisseurs({ admin }: { admin: boolean }) {
                     type="button"
                     onClick={() => void supprimer(f)}
                     aria-label={`Supprimer ${f.nom}`}
-                    className="h-11 rounded-lg px-2 text-sm font-semibold text-[#9B1C1C] hover:bg-red-50"
+                    className="h-11 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
                   >
                     Supprimer
                   </button>
@@ -210,7 +210,7 @@ function FenetreFournisseur({
         {champTexte('produits', 'Produits', { max: 300, placeholder: 'Ex. : épicerie, boissons, emballages' })}
         {champTexte('note', 'Note', { max: 300 })}
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}

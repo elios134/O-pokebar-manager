@@ -50,7 +50,7 @@ export default function OngletTemperatures({ admin }: { admin: boolean }) {
           <button
             type="button"
             onClick={() => setGerer(true)}
-            className="h-11 rounded-xl border border-[#C9CCD4] bg-white px-4 text-sm font-bold hover:bg-fond"
+            className="h-11 rounded-xl border border-ligne-forte bg-carte px-4 text-sm font-bold hover:bg-fond"
           >
             Gérer les frigos
           </button>
@@ -60,7 +60,7 @@ export default function OngletTemperatures({ admin }: { admin: boolean }) {
       {message && (
         <p
           role={message.type === 'erreur' ? 'alert' : 'status'}
-          className={`rounded-lg px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-red-50 text-red-800' : 'bg-[#DDF5E6] text-[#145C32]'}`}
+          className={`rounded-lg px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}
         >
           {message.texte}
         </p>
@@ -69,7 +69,7 @@ export default function OngletTemperatures({ admin }: { admin: boolean }) {
       {frigos === null ? (
         <p className="text-gris">Chargement…</p>
       ) : frigos.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+        <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
           Aucun frigo pour le moment.{admin ? ' Ajoutez-les avec « Gérer les frigos ».' : ' Demandez à votre responsable de les ajouter.'}
         </div>
       ) : (
@@ -89,7 +89,7 @@ export default function OngletTemperatures({ admin }: { admin: boolean }) {
             ))}
           </ul>
 
-          <section aria-label="Historique des 7 derniers jours" className="overflow-x-auto rounded-2xl border border-ligne bg-white">
+          <section aria-label="Historique des 7 derniers jours" className="overflow-x-auto rounded-2xl border border-ligne bg-carte">
             <table className="w-full min-w-[560px] text-sm">
               <caption className="px-4 pt-3 text-left font-extrabold">7 derniers jours</caption>
               <thead>
@@ -113,7 +113,7 @@ export default function OngletTemperatures({ admin }: { admin: boolean }) {
                       return (
                         <td key={j} className="px-2 py-2 text-center tabular-nums">
                           {r ? (
-                            <span className={horsLimites(r.temperature, f) ? 'rounded-md bg-[#FDE2E2] px-1.5 py-0.5 font-bold text-[#9B1C1C]' : ''}>
+                            <span className={horsLimites(r.temperature, f) ? 'rounded-md bg-alerte-doux px-1.5 py-0.5 font-bold text-alerte-texte' : ''}>
                               {texteTemperature(r.temperature)}
                             </span>
                           ) : (
@@ -177,7 +177,7 @@ function CarteFrigo({
 
   const hors = releve && horsLimites(releve.temperature, f)
   return (
-    <li className={`flex flex-col gap-2 rounded-2xl border bg-white p-4 ${hors ? 'border-[#F1B4B4]' : 'border-ligne'}`}>
+    <li className={`flex flex-col gap-2 rounded-2xl border bg-carte p-4 ${hors ? 'border-alerte-bord' : 'border-ligne'}`}>
       <div className="flex items-baseline gap-2">
         <span className="mr-auto font-extrabold">{f.nom}</span>
         <span className="text-xs text-gris">
@@ -185,12 +185,12 @@ function CarteFrigo({
         </span>
       </div>
       {releve ? (
-        <div className={`rounded-lg px-3 py-2 text-sm ${hors ? 'bg-[#FDE2E2] text-[#9B1C1C]' : 'bg-[#DDF5E6] text-[#145C32]'}`}>
+        <div className={`rounded-lg px-3 py-2 text-sm ${hors ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}>
           <b className="text-lg">{texteTemperature(releve.temperature)}</b> {hors ? '· hors limites' : '· OK'}
           <span className="block text-xs">Relevé à {heureLocale(new Date(releve.releve_le))}</span>
         </div>
       ) : (
-        <div className="rounded-lg bg-[#FFF1C2] px-3 py-2 text-sm font-semibold text-[#6B4E00]">Pas encore relevé aujourd'hui</div>
+        <div className="rounded-lg bg-attention-doux px-3 py-2 text-sm font-semibold text-attention-texte">Pas encore relevé aujourd'hui</div>
       )}
       <form onSubmit={enregistrer} className="flex gap-2">
         <label className="sr-only" htmlFor={`temp-${f.id}`}>
@@ -204,12 +204,12 @@ function CarteFrigo({
           placeholder={releve ? 'Corriger (°C)' : 'Température (°C)'}
           value={saisie}
           onChange={(e) => setSaisie(e.target.value)}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-[#C9CCD4] px-3 text-[15px] outline-none focus:border-marque"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-ligne-forte px-3 text-[15px] outline-none focus:border-marque"
         />
         <button
           type="submit"
           disabled={envoi || valeur === null}
-          className="h-11 shrink-0 rounded-lg bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce disabled:opacity-50"
+          className="h-11 shrink-0 rounded-lg bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
         >
           {releve ? 'Corriger' : 'Enregistrer'}
         </button>

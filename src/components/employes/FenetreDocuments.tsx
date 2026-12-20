@@ -85,7 +85,7 @@ export default function FenetreDocuments({ profil: p, onFermer }: { profil: Prof
 
   return (
     <Fenetre titre={`Documents de ${p.prenom} ${p.nom}`} onFermer={onFermer}>
-      <form onSubmit={envoyer} className="flex flex-col gap-3 rounded-xl border border-ligne bg-[#F8F9FB] p-3">
+      <form onSubmit={envoyer} className="flex flex-col gap-3 rounded-xl border border-ligne bg-doux p-3">
         <ChoixFichier
           fichier={fichier}
           onChoisir={setFichier}
@@ -115,12 +115,12 @@ export default function FenetreDocuments({ profil: p, onFermer }: { profil: Prof
           </label>
         </div>
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}
         {ok && (
-          <p role="status" className="rounded-lg bg-[#DDF5E6] px-3 py-2 text-sm text-[#145C32]">
+          <p role="status" className="rounded-lg bg-ok-doux px-3 py-2 text-sm text-ok-texte">
             {ok}
           </p>
         )}
@@ -136,7 +136,7 @@ export default function FenetreDocuments({ profil: p, onFermer }: { profil: Prof
           <li key={d.id} className="flex flex-wrap items-center gap-2 border-b border-ligne py-2 last:border-b-0">
             <span className="mr-auto min-w-0">
               <b>{d.titre}</b>
-              <span className={`block text-xs ${d.vu_le ? 'font-semibold text-[#145C32]' : 'text-gris'}`}>
+              <span className={`block text-xs ${d.vu_le ? 'font-semibold text-ok-texte' : 'text-gris'}`}>
                 {d.vu_le
                   ? `Vu le ${fmtDate.format(new Date(d.vu_le))}`
                   : `Envoyé le ${fmtDate.format(new Date(d.cree_le))} · pas encore ouvert`}
@@ -151,7 +151,7 @@ export default function FenetreDocuments({ profil: p, onFermer }: { profil: Prof
               type="button"
               onClick={() => void supprimer(d)}
               aria-label={`Supprimer ${d.titre}`}
-              className="h-9 rounded-lg px-2 font-semibold text-[#9B1C1C] hover:bg-red-50"
+              className="h-9 rounded-lg px-2 font-semibold text-alerte-texte hover:bg-alerte-doux"
             >
               Supprimer
             </button>

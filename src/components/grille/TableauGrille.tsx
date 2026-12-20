@@ -38,11 +38,11 @@ export default function TableauGrille({
   let index = 0
 
   return (
-    <div className="max-h-[68dvh] overflow-auto rounded-2xl border border-ligne bg-white">
+    <div className="max-h-[68dvh] overflow-auto rounded-2xl border border-ligne bg-carte">
       <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
-            <th className="sticky top-0 left-0 z-20 w-[104px] border-b border-ligne bg-[#F8F9FB] px-3 py-2 text-left text-xs font-bold text-gris sm:w-[200px] sm:px-4">
+            <th className="sticky top-0 left-0 z-20 w-[104px] border-b border-ligne bg-doux px-3 py-2 text-left text-xs font-bold text-gris sm:w-[200px] sm:px-4">
               Employé
             </th>
             {jours.map((j) => {
@@ -53,13 +53,13 @@ export default function TableauGrille({
                   key={j}
                   scope="col"
                   className={`sticky top-0 z-10 min-w-[68px] border-b border-l border-ligne px-1 py-1.5 text-center text-xs font-bold text-gris uppercase ${
-                    weekend ? 'bg-[#F1F2F5]' : 'bg-[#F8F9FB]'
+                    weekend ? 'bg-doux' : 'bg-doux'
                   }`}
                 >
                   {fmtJourCourt.format(d).replace('.', '')}
                   <span
                     className={`mx-auto mt-0.5 flex size-7 items-center justify-center rounded-full text-[15px] font-extrabold ${
-                      j === aujourdhui ? 'bg-marque text-white' : 'text-encre'
+                      j === aujourdhui ? 'bg-marque text-sur-marque' : 'text-encre'
                     }`}
                   >
                     {d.getDate()}
@@ -67,7 +67,7 @@ export default function TableauGrille({
                 </th>
               )
             })}
-            <th scope="col" className="sticky top-0 z-10 w-20 border-b border-l border-ligne bg-[#F8F9FB] px-2 text-center text-xs font-bold text-gris">
+            <th scope="col" className="sticky top-0 z-10 w-20 border-b border-l border-ligne bg-doux px-2 text-center text-xs font-bold text-gris">
               Total
             </th>
           </tr>
@@ -79,7 +79,7 @@ export default function TableauGrille({
                 <th
                   colSpan={jours.length + 2}
                   scope="colgroup"
-                  className="border-b border-ligne bg-[#FFF8F6] px-3 py-1.5 text-left text-xs font-extrabold tracking-wide text-marque-fonce uppercase sm:px-4"
+                  className="border-b border-ligne bg-marque-doux px-3 py-1.5 text-left text-xs font-extrabold tracking-wide text-marque-texte uppercase sm:px-4"
                 >
                   <span className="sticky left-3">{g.nom}</span>
                 </th>
@@ -88,7 +88,7 @@ export default function TableauGrille({
                 const ligne = index++
                 return (
                   <tr key={l.id}>
-                    <th scope="row" className="sticky left-0 z-[5] border-b border-ligne bg-white px-3 py-1 text-left sm:px-4">
+                    <th scope="row" className="sticky left-0 z-[5] border-b border-ligne bg-carte px-3 py-1 text-left sm:px-4">
                       <span className="flex items-center gap-2.5">
                         <span
                           className="hidden size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold sm:flex"
@@ -100,25 +100,25 @@ export default function TableauGrille({
                           type="button"
                           onClick={() => onEmploye(l.id)}
                           title={`Voir le planning de ${l.nom} au mois`}
-                          className="min-w-0 rounded-md text-left hover:text-marque-fonce hover:underline"
+                          className="min-w-0 rounded-md text-left hover:text-marque-texte hover:underline"
                         >
                           <span className="block truncate font-bold">{l.nom}</span>
-                          <span className={`block text-xs font-bold sm:hidden ${depasse(l) ? 'text-marque-fonce' : 'text-gris'}`}>
+                          <span className={`block text-xs font-bold sm:hidden ${depasse(l) ? 'text-marque-texte' : 'text-gris'}`}>
                             {texteHeures(l.total)}
                           </span>
                         </button>
                       </span>
                     </th>
                     {l.cases.map((c, colonne) => (
-                      <td key={c.cle} className="border-b border-l border-[#EEF0F3] p-1">
+                      <td key={c.cle} className="border-b border-l border-ligne p-1">
                         <Cellule c={c} nom={l.nom} ligne={ligne} colonne={colonne} actions={actions} />
                       </td>
                     ))}
-                    <td className="border-b border-l border-[#EEF0F3] px-1 text-center">
+                    <td className="border-b border-l border-ligne px-1 text-center">
                       <span
                         title={depasse(l) ? `Plus de ${l.contrat ?? SEUIL_PAR_DEFAUT} h cette semaine` : undefined}
                         className={`inline-block rounded-full px-2 py-1 text-xs font-extrabold whitespace-nowrap ${
-                          depasse(l) ? 'bg-marque-doux text-marque-fonce' : 'bg-fond text-encre'
+                          depasse(l) ? 'bg-marque-doux text-marque-texte' : 'bg-fond text-encre'
                         }`}
                       >
                         {texteHeures(l.total)}
@@ -132,16 +132,16 @@ export default function TableauGrille({
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" className="sticky left-0 z-[5] bg-[#F8F9FB] px-3 py-2 text-left text-xs font-bold text-gris sm:px-4">
+            <th scope="row" className="sticky left-0 z-[5] bg-doux px-3 py-2 text-left text-xs font-bold text-gris sm:px-4">
               Présents · heures
             </th>
             {pied.map((p, i) => (
-              <td key={i} className="border-l border-[#EEF0F3] bg-[#F8F9FB] px-1 py-1.5 text-center text-xs">
+              <td key={i} className="border-l border-ligne bg-doux px-1 py-1.5 text-center text-xs">
                 <span className="block font-extrabold text-encre">{p.presents} pers.</span>
                 <span className="block text-gris">{texteHeures(p.heures)}</span>
               </td>
             ))}
-            <td className="border-l border-[#EEF0F3] bg-[#F8F9FB] px-1 text-center text-xs font-extrabold">
+            <td className="border-l border-ligne bg-doux px-1 text-center text-xs font-extrabold">
               {texteHeures(totalSemaine)}
             </td>
           </tr>

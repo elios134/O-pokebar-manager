@@ -82,7 +82,7 @@ export default function OngletLivraisons({ admin, noms }: { admin: boolean; noms
         {livraisons === null ? (
           <p className="text-gris">Chargement…</p>
         ) : livraisons.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#C9CCD4] bg-white p-8 text-center text-gris">
+          <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
             Aucune livraison enregistrée ces {NB_JOURS} derniers jours.
           </div>
         ) : (
@@ -97,7 +97,7 @@ export default function OngletLivraisons({ admin, noms }: { admin: boolean; noms
                   .map((x) => (
                     <li
                       key={x.id}
-                      className="flex flex-wrap items-center gap-3 rounded-xl border border-ligne bg-white p-3"
+                      className="flex flex-wrap items-center gap-3 rounded-xl border border-ligne bg-carte p-3"
                     >
                       {x.photo && liens[x.photo] ? (
                         <a
@@ -130,7 +130,7 @@ export default function OngletLivraisons({ admin, noms }: { admin: boolean; noms
                         </div>
                       </div>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${x.conforme ? 'bg-[#DDF5E6] text-[#145C32]' : 'bg-[#FDE2E2] text-[#9B1C1C]'}`}
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${x.conforme ? 'bg-ok-doux text-ok-texte' : 'bg-alerte-doux text-alerte-texte'}`}
                       >
                         {x.conforme ? 'Conforme' : 'Non conforme'}
                       </span>
@@ -139,7 +139,7 @@ export default function OngletLivraisons({ admin, noms }: { admin: boolean; noms
                           type="button"
                           onClick={() => void supprimer(x)}
                           aria-label={`Supprimer la livraison ${x.fournisseur}`}
-                          className="h-9 rounded-lg px-2 text-sm font-semibold text-[#9B1C1C] hover:bg-red-50"
+                          className="h-9 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
                         >
                           Supprimer
                         </button>
@@ -215,7 +215,7 @@ function FormulaireLivraison({
     <form
       onSubmit={enregistrer}
       aria-label="Nouvelle livraison"
-      className="flex flex-col gap-3 rounded-2xl border border-ligne bg-white p-4 lg:w-[380px] lg:shrink-0"
+      className="flex flex-col gap-3 rounded-2xl border border-ligne bg-carte p-4 lg:w-[380px] lg:shrink-0"
     >
       <h2 className="text-[17px] font-extrabold">Nouvelle livraison</h2>
       {fournisseurs.length > 0 && (
@@ -271,7 +271,7 @@ function FormulaireLivraison({
         </label>
       </div>
       {tempInvalide && (
-        <p className="-mt-1 text-sm font-semibold text-red-800">Température invalide (ex. : 3,5 ou -18).</p>
+        <p className="-mt-1 text-sm font-semibold text-alerte-texte">Température invalide (ex. : 3,5 ou -18).</p>
       )}
       <label className={etiquette}>
         Produits / remarque
@@ -288,14 +288,14 @@ function FormulaireLivraison({
           type="checkbox"
           checked={conforme}
           onChange={(e) => setConforme(e.target.checked)}
-          className="size-5 accent-[#1F7A45]"
+          className="size-5 accent-ok"
         />
         Livraison conforme
       </label>
       <button
         type="submit"
         disabled={envoi || !nom || tempInvalide}
-        className="h-12 rounded-xl bg-marque font-bold text-white hover:bg-marque-fonce disabled:opacity-50"
+        className="h-12 rounded-xl bg-marque font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
       >
         {envoi ? 'Enregistrement…' : 'Enregistrer'}
       </button>

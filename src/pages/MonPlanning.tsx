@@ -11,7 +11,16 @@ import { useAuth } from '../auth/AuthContext'
 import { supabase } from '../lib/supabase'
 import { CHAMPS_CONGE, CHAMPS_HORAIRE, type Conge, type Horaire } from '../lib/types'
 import { couleurDe } from '../lib/couleurs'
-import { debutSemaine, dureeHeures, formatHeures, formatJour, heureLocale, jourLocal, jourSuivant, textePause } from '../lib/dates'
+import {
+  debutSemaine,
+  dureeHeures,
+  formatHeures,
+  formatJour,
+  heureLocale,
+  jourLocal,
+  jourSuivant,
+  textePause,
+} from '../lib/dates'
 import { garder, relire, texteQuand } from '../lib/horsLigne'
 import { arretEnConge, estArret, type ArretMaladie } from '../lib/rh'
 
@@ -21,6 +30,23 @@ interface Resume {
   heures: number
   services: number
   prochain: Horaire | null
+  /** Les 7 jours de la semaine en cours (lundi → dimanche) avec leurs services. */
+  jours: { jour: string; horaires: Horaire[] }[]
+  aujourdhui: string
+}
+
+const LETTRES = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+
+/** « dans 2 h », « en cours », « demain »… pour le prochain service. */
+function bientot(h: Horaire) {
+  const maintenant = Date.now()
+  const debut = new Date(h.debut).getTime()
+  if (debut <= maintenant) return 'en cours'
+  const heures = Math.round((debut - maintenant) / 3600000)
+  if (heures < 1) return "dans moins d'1 h"
+  if (jourLocal(new Date(h.debut)) === jourLocal(new Date())) return `dans ${heures} h`
+  if (jourLocal(new Date(h.debut)) === jourSuivant(jourLocal(new Date()))) return 'demain'
+  return `dans ${Math.ceil(heures / 24)} j`
 }
 
 /** Planning gardé sur l'appareil pour l'afficher sans réseau. */
@@ -50,7 +76,7 @@ function evenements(horaires: Horaire[], conges: Conge[]): EventInput[] {
     start: c.debut,
     end: jourSuivant(c.fin),
     allDay: true,
-    backgroundColor: c.statut === 'accepte' ? COULEUR.trait : '#FFFFFF',
+    backgroundColor: c.statut === 'accepte' ? COULEUR.trait : 'var(--c-carte)',
     borderColor: COULEUR.trait,
     textColor: c.statut === 'accepte' ? '#FFFFFF' : COULEUR.texte,
     classNames: c.statut === 'accepte' ? ['conge'] : ['conge', 'conge-attente'],
@@ -73,7 +99,12 @@ function evenements(horaires: Horaire[], conges: Conge[]): EventInput[] {
 
 /** Arrêts maladie de l'employé sur une période (affichés comme des congés). */
 const arrets = (id: string, de: string, a: string) =>
-  supabase.from('arrets_maladie').select('id, employe_id, debut, fin, cree_le').eq('employe_id', id).lte('debut', a).gte('fin', de)
+  supabase
+    .from('arrets_maladie')
+    .select('id, employe_id, debut, fin, cree_le')
+    .eq('employe_id', id)
+    .lte('debut', a)
+    .gte('fin', de)
 const arretsEnConges = (r: { data: unknown }) =>
   ((r.data ?? []) as Pick<ArretMaladie, 'id' | 'employe_id' | 'debut' | 'fin' | 'cree_le'>[]).map(arretEnConge)
 
@@ -83,10 +114,19 @@ function calculerResume(horaires: Horaire[]): Resume {
   lundiSuivant.setDate(lundi.getDate() + 7)
   const semaine = horaires.filter((h) => new Date(h.debut) >= lundi && new Date(h.debut) < lundiSuivant)
   const maintenant = new Date()
+  const jours = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(lundi)
+    d.setDate(lundi.getDate() + i)
+    const jour = jourLocal(d)
+    return { jour, horaires: semaine.filter((h) => jourLocal(new Date(h.debut)) === jour) }
+  })
   return {
+    jours,
+    aujourdhui: jourLocal(maintenant),
     heures: semaine.reduce((t, h) => t + dureeHeures(new Date(h.debut), new Date(h.fin), h.pause_minutes), 0),
     services: semaine.length,
-    prochain: [...horaires].sort((x, y) => x.debut.localeCompare(y.debut)).find((h) => new Date(h.fin) > maintenant) ?? null,
+    prochain:
+      [...horaires].sort((x, y) => x.debut.localeCompare(y.debut)).find((h) => new Date(h.fin) > maintenant) ?? null,
   }
 }
 
@@ -191,34 +231,29 @@ export default function MonPlanning() {
       arrets(profil.id, jourLocal(de), jourLocal(a)),
     ]).then(([horaires, conges, arretsLus]) => {
       if (horaires.error || conges.error) return copie()
-      mettreDeCote(profil.id, horaires.data as Horaire[], [...((conges.data ?? []) as Conge[]), ...arretsEnConges(arretsLus)], de, a)
+      mettreDeCote(
+        profil.id,
+        horaires.data as Horaire[],
+        [...((conges.data ?? []) as Conge[]), ...arretsEnConges(arretsLus)],
+        de,
+        a,
+      )
       setResume(calculerResume(horaires.data as Horaire[]))
     })
   }, [profil])
 
   return (
-    <Gabarit
-      titre="Mon planning"
-      actions={
-        <button
-          type="button"
-          onClick={() => setEquipe(true)}
-          className="flex h-11 items-center rounded-xl bg-marque px-4 font-bold text-white hover:bg-marque-fonce"
-        >
-          Voir l'équipe du jour
-        </button>
-      }
-    >
+    <Gabarit titre="Mon planning">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="order-2 min-w-0 flex-1 lg:order-1">
           {erreur && (
-            <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p role="alert" className="mb-3 rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
               {erreur}
             </p>
           )}
           <BandeauNotifications />
           {garde && (
-            <p role="status" className="mb-3 rounded-lg bg-[#FFF1C2] px-3 py-2 text-sm text-[#6B4E00]">
+            <p role="status" className="mb-3 rounded-lg bg-attention-doux px-3 py-2 text-sm text-attention-texte">
               Hors connexion : planning enregistré sur ce téléphone le {texteQuand(garde)}.
             </p>
           )}
@@ -236,37 +271,103 @@ export default function MonPlanning() {
           />
         </div>
 
-        <aside className="order-1 grid grid-cols-2 gap-3 lg:order-2 lg:w-64 lg:grid-cols-1">
-          <div className="rounded-2xl border border-ligne bg-white p-4">
-            <div className="text-[13px] font-semibold text-gris">Cette semaine (pauses déduites)</div>
-            <div className="mt-1 text-2xl font-extrabold">{resume ? formatHeures(resume.heures) : '…'}</div>
-            <div className="text-[13px] text-gris">
-              {resume ? `${resume.services} service${resume.services > 1 ? 's' : ''}` : ''}
+        <aside className="order-1 flex flex-col gap-3 lg:order-2 lg:w-80">
+          <section
+            aria-label="Prochain service"
+            className="flex flex-col gap-3.5 rounded-[28px] bg-marque p-5 text-sur-marque"
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold tracking-wide uppercase opacity-85">Prochain service</span>
+              {resume?.prochain && (
+                <span className="ml-auto rounded-full bg-black/15 px-2.5 py-1 text-xs font-semibold">
+                  {bientot(resume.prochain)}
+                </span>
+              )}
             </div>
-          </div>
-          <div className="rounded-2xl border border-ligne bg-white p-4">
-            <div className="text-[13px] font-semibold text-gris">Prochain service</div>
             {resume?.prochain ? (
               <>
-                <div className="mt-1 font-bold first-letter:uppercase">
-                  {formatJour.format(new Date(resume.prochain.debut))}
+                <div className="flex items-baseline gap-2.5">
+                  <span className="titre text-5xl leading-none font-extrabold tracking-tight">
+                    {heureLocale(new Date(resume.prochain.debut))}
+                  </span>
+                  <span className="text-lg opacity-85">→ {heureLocale(new Date(resume.prochain.fin))}</span>
                 </div>
-                <div className="text-sm">
-                  {heureLocale(new Date(resume.prochain.debut))} – {heureLocale(new Date(resume.prochain.fin))}
+                <div className="text-sm opacity-90 first-letter:uppercase">
+                  {[
+                    formatJour.format(new Date(resume.prochain.debut)),
+                    textePause(resume.prochain),
+                    resume.prochain.note,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </div>
-                {resume.prochain.pause_debut && (
-                  <div className="text-[13px] text-gris first-letter:uppercase">{textePause(resume.prochain)}</div>
-                )}
-                {resume.prochain.note && (
-                  <div className="mt-2 rounded-lg bg-fond px-2.5 py-1.5 text-[13px] text-gris">
-                    {resume.prochain.note}
-                  </div>
-                )}
               </>
             ) : (
-              <div className="mt-1 text-sm text-gris">{resume ? 'Aucun service prévu' : '…'}</div>
+              <div className="titre text-2xl font-bold">{resume ? 'Aucun service prévu' : '…'}</div>
             )}
-          </div>
+            <button
+              type="button"
+              onClick={() => setEquipe(true)}
+              className="h-11 rounded-xl bg-carte text-sm font-semibold text-encre hover:bg-doux"
+            >
+              Voir l'équipe du jour
+            </button>
+          </section>
+
+          <section
+            aria-label="Cette semaine"
+            className="flex flex-col gap-3 rounded-3xl border border-ligne bg-carte p-4"
+          >
+            <div className="flex items-baseline gap-2">
+              <h2 className="mr-auto text-[17px] font-bold">Cette semaine</h2>
+              <span className="text-[13px] text-gris">
+                {resume
+                  ? `${formatHeures(resume.heures)} · ${resume.services} service${resume.services > 1 ? 's' : ''}`
+                  : '…'}
+              </span>
+            </div>
+            <div className="grid grid-cols-7 gap-1.5">
+              {(resume?.jours ?? []).map((j, i) => {
+                const auj = j.jour === resume?.aujourdhui
+                const premier = j.horaires[0]
+                const heures = j.horaires.reduce(
+                  (t, h) => t + dureeHeures(new Date(h.debut), new Date(h.fin), h.pause_minutes),
+                  0,
+                )
+                return (
+                  <button
+                    key={j.jour}
+                    type="button"
+                    onClick={() => ouvrirJour(j.jour)}
+                    aria-label={`${formatJour.format(new Date(`${j.jour}T12:00`))} : ${
+                      premier ? `${formatHeures(heures)} de travail` : 'repos'
+                    }`}
+                    className={`flex flex-col items-center gap-1.5 text-[11px] ${auj ? 'font-bold text-encre' : 'text-gris'}`}
+                  >
+                    {LETTRES[i]}
+                    <span
+                      className={`flex h-[52px] w-full flex-col items-center justify-center rounded-xl text-xs font-bold ${
+                        auj && premier
+                          ? 'bg-marque text-sur-marque'
+                          : premier
+                            ? 'bg-marque-doux text-marque-texte'
+                            : 'bg-doux text-[10px] font-medium text-gris'
+                      } ${auj ? 'ring-2 ring-marque ring-offset-2 ring-offset-carte' : ''}`}
+                    >
+                      {premier ? (
+                        <>
+                          {heureLocale(new Date(premier.debut)).replace(':00', 'h').replace(':', 'h').replace(/^0/, '')}
+                          <span className="text-[10px] font-medium">{formatHeures(heures)}</span>
+                        </>
+                      ) : (
+                        'repos'
+                      )}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
           <CarteChecklists />
         </aside>
       </div>
@@ -275,4 +376,3 @@ export default function MonPlanning() {
     </Gabarit>
   )
 }
-

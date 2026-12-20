@@ -95,11 +95,11 @@ export default function Cloche({ moi }: { moi: string }) {
         type="button"
         onClick={() => setOuvert(true)}
         aria-label={nonLues ? `Notifications : ${nonLues} non lue${nonLues > 1 ? 's' : ''}` : 'Notifications'}
-        className="relative flex size-10 items-center justify-center rounded-lg hover:bg-fond"
+        className="relative flex size-11 items-center justify-center rounded-2xl border border-ligne bg-carte hover:bg-doux"
       >
         <IconeCloche width={22} height={22} />
         {nonLues > 0 && (
-          <span className="absolute top-1 right-1 min-w-[18px] rounded-full bg-[#D6457E] px-1 text-center text-[11px] leading-[18px] font-bold text-white">
+          <span className="absolute top-1 right-1 min-w-[18px] rounded-full bg-rose px-1 text-center text-[11px] leading-[18px] font-bold text-white">
             {nonLues > 9 ? '9+' : nonLues}
           </span>
         )}
@@ -115,7 +115,7 @@ export default function Cloche({ moi }: { moi: string }) {
                   <button
                     type="button"
                     onClick={() => void toutLire()}
-                    className="text-sm font-semibold text-marque-fonce hover:underline"
+                    className="text-sm font-semibold text-marque-texte hover:underline"
                   >
                     Tout marquer comme lu
                   </button>
@@ -123,7 +123,7 @@ export default function Cloche({ moi }: { moi: string }) {
                 <button
                   type="button"
                   onClick={() => void toutEffacer()}
-                  className="ml-auto text-sm font-semibold text-[#9B1C1C] hover:underline"
+                  className="ml-auto text-sm font-semibold text-alerte-texte hover:underline"
                 >
                   Tout effacer
                 </button>
@@ -138,7 +138,7 @@ export default function Cloche({ moi }: { moi: string }) {
                     >
                       <span
                         aria-hidden="true"
-                        className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lue ? 'bg-transparent' : 'bg-[#D6457E]'}`}
+                        className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lue ? 'bg-transparent' : 'bg-rose'}`}
                       />
                       <span className="min-w-0 flex-1">
                         <span className={`block ${n.lue ? 'font-semibold' : 'font-bold'}`}>{n.titre}</span>

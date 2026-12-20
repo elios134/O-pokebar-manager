@@ -27,7 +27,7 @@ export default function ChoixFichier({
   )
 
   return (
-    <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-[#C9CCD4] bg-fond p-4 text-center text-sm font-semibold text-marque-fonce">
+    <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-ligne-forte bg-fond p-4 text-center text-sm font-semibold text-marque-texte">
       {apercu && <img src={apercu} alt="Aperçu du fichier choisi" className="max-h-40 rounded-lg object-contain" />}
       {fichier && !apercu && <span className="font-bold text-encre">{fichier.name}</span>}
       {fichier ? 'Changer de fichier' : texte}

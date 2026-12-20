@@ -91,7 +91,7 @@ export default function AdminEmployes() {
         <button
           type="button"
           onClick={() => setCreation(true)}
-          className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce sm:text-[15px]"
+          className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce sm:text-[15px]"
         >
           <IconePlus />
           Créer un compte
@@ -139,7 +139,7 @@ export default function AdminEmployes() {
         <p
           role={message.type === 'erreur' ? 'alert' : 'status'}
           className={`mb-4 rounded-lg px-3 py-2 text-sm ${
-            message.type === 'erreur' ? 'bg-red-50 text-red-800' : 'bg-[#DDF5E6] text-[#145C32]'
+            message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'
           }`}
         >
           {message.texte}
@@ -149,14 +149,14 @@ export default function AdminEmployes() {
       {profils === null ? (
         <p className="text-gris">Chargement…</p>
       ) : (
-        <ul className="flex flex-col gap-2 sm:gap-0 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-ligne sm:bg-white">
+        <ul className="flex flex-col gap-2 sm:gap-0 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-ligne sm:bg-carte">
           {visibles.map((p) => {
             const c = couleurDe(profils.indexOf(p))
             const soiMeme = p.id === moi?.id
             return (
               <li
                 key={p.id}
-                className="flex flex-wrap items-center gap-3 rounded-2xl border border-ligne bg-white p-3.5 sm:rounded-none sm:border-0 sm:border-t sm:px-5 sm:first:border-t-0"
+                className="flex flex-wrap items-center gap-3 rounded-2xl border border-ligne bg-carte p-3.5 sm:rounded-none sm:border-0 sm:border-t sm:px-5 sm:first:border-t-0"
               >
                 <div className={`flex min-w-0 flex-1 items-center gap-3 ${p.actif ? '' : 'opacity-60'}`}>
                   <div
@@ -175,7 +175,7 @@ export default function AdminEmployes() {
 
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                    p.actif ? 'bg-[#DDF5E6] text-[#145C32]' : 'bg-[#E8E9EE] text-[#4A5060]'
+                    p.actif ? 'bg-ok-doux text-ok-texte' : 'bg-ligne text-gris'
                   }`}
                 >
                   {p.actif ? 'Actif' : 'Désactivé'}
@@ -187,7 +187,7 @@ export default function AdminEmployes() {
                     value={p.equipe_id ?? ''}
                     disabled={enCours === p.id}
                     onChange={(e) => void changerEquipe(p, e.target.value)}
-                    className="h-11 w-full rounded-lg border border-[#C9CCD4] bg-white px-2 text-sm disabled:opacity-60 sm:h-10 sm:w-40"
+                    className="h-11 w-full rounded-lg border border-ligne-forte bg-carte px-2 text-sm disabled:opacity-60 sm:h-10 sm:w-40"
                   >
                     <option value="">Sans équipe</option>
                     {equipes.map((e) => (
@@ -201,7 +201,7 @@ export default function AdminEmployes() {
                     value={p.role}
                     disabled={soiMeme || enCours === p.id}
                     onChange={(e) => void changerRole(p, e.target.value as Role)}
-                    className="h-11 flex-1 rounded-lg border border-[#C9CCD4] bg-white px-2 text-sm disabled:opacity-60 sm:h-10 sm:flex-none"
+                    className="h-11 flex-1 rounded-lg border border-ligne-forte bg-carte px-2 text-sm disabled:opacity-60 sm:h-10 sm:flex-none"
                   >
                     <option value="employe">Employé</option>
                     <option value="cuisine">Cuisine</option>
@@ -210,7 +210,7 @@ export default function AdminEmployes() {
                   <button
                     type="button"
                     onClick={() => setEdition(p)}
-                    className="h-11 flex-1 rounded-lg border border-[#C9CCD4] px-3 text-sm font-semibold hover:bg-fond sm:h-10 sm:flex-none"
+                    className="h-11 flex-1 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond sm:h-10 sm:flex-none"
                   >
                     Modifier
                   </button>
@@ -218,7 +218,7 @@ export default function AdminEmployes() {
                     type="button"
                     onClick={() => setDocuments(p)}
                     aria-label={`Documents de ${p.prenom} ${p.nom}`}
-                    className="h-11 flex-1 rounded-lg border border-[#C9CCD4] px-3 text-sm font-semibold hover:bg-fond sm:h-10 sm:flex-none"
+                    className="h-11 flex-1 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond sm:h-10 sm:flex-none"
                   >
                     Documents
                   </button>
@@ -227,7 +227,7 @@ export default function AdminEmployes() {
                       type="button"
                       disabled={enCours === p.id}
                       onClick={() => void changerStatut(p)}
-                      className="h-11 flex-1 rounded-lg border border-[#C9CCD4] px-3 text-sm font-semibold hover:bg-fond disabled:opacity-60 sm:h-10 sm:w-28 sm:flex-none"
+                      className="h-11 flex-1 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond disabled:opacity-60 sm:h-10 sm:w-28 sm:flex-none"
                     >
                       {enCours === p.id ? '…' : p.actif ? 'Désactiver' : 'Réactiver'}
                     </button>

@@ -65,18 +65,18 @@ export default function MonCompte() {
   return (
     <Gabarit titre="Mon compte">
       <nav aria-label="Raccourcis" className="mb-4 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-        <Link to="/mes-documents" className="flex items-center gap-3 rounded-2xl border border-ligne bg-white p-4 font-bold text-encre hover:bg-fond">
+        <Link to="/mes-documents" className="flex items-center gap-3 rounded-2xl border border-ligne bg-carte p-4 font-bold text-encre hover:bg-fond">
           <span className="mr-auto">
             Mes documents
             <span className="block text-[13px] font-medium text-gris">Contrat, attestations…</span>
           </span>
           {nouveaux > 0 && (
-            <span className="rounded-full bg-marque px-2 py-0.5 text-xs font-extrabold text-white">
+            <span className="rounded-full bg-marque px-2 py-0.5 text-xs font-extrabold text-sur-marque">
               {nouveaux} nouveau{nouveaux > 1 ? 'x' : ''}
             </span>
           )}
         </Link>
-        <Link to="/taches" className="flex items-center gap-3 rounded-2xl border border-ligne bg-white p-4 font-bold text-encre hover:bg-fond">
+        <Link to="/taches" className="flex items-center gap-3 rounded-2xl border border-ligne bg-carte p-4 font-bold text-encre hover:bg-fond">
           <span className="mr-auto">
             Checklists
             <span className="block text-[13px] font-medium text-gris">Ouverture, fermeture…</span>
@@ -84,7 +84,7 @@ export default function MonCompte() {
         </Link>
       </nav>
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-        <section className="rounded-2xl border border-ligne bg-white p-5">
+        <section className="rounded-2xl border border-ligne bg-carte p-5">
           <h2 className="mb-3 text-lg font-extrabold">Mes informations</h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[15px]">
             <dt className="text-gris">Nom</dt>
@@ -116,14 +116,14 @@ export default function MonCompte() {
           <button
             type="button"
             onClick={() => void deconnexion()}
-            className="mt-5 flex h-11 items-center gap-2 rounded-xl border border-[#C9CCD4] px-4 font-semibold hover:bg-fond"
+            className="mt-5 flex h-11 items-center gap-2 rounded-xl border border-ligne-forte px-4 font-semibold hover:bg-fond"
           >
             <IconeSortie />
             Se déconnecter
           </button>
         </section>
 
-        <form onSubmit={changer} className="flex flex-col gap-4 rounded-2xl border border-ligne bg-white p-5">
+        <form onSubmit={changer} className="flex flex-col gap-4 rounded-2xl border border-ligne bg-carte p-5">
           <h2 className="text-lg font-extrabold">Changer mon mot de passe</h2>
           <ChampMotDePasse
             libelle="Nouveau mot de passe"
@@ -140,12 +140,12 @@ export default function MonCompte() {
             autoComplete="new-password"
             minLength={8}
           />
-          {differents && <p className="-mt-2 text-sm font-semibold text-red-800">Les deux mots de passe ne sont pas identiques.</p>}
+          {differents && <p className="-mt-2 text-sm font-semibold text-alerte-texte">Les deux mots de passe ne sont pas identiques.</p>}
           {message && (
             <p
               role={message.type === 'erreur' ? 'alert' : 'status'}
               className={`rounded-lg px-3 py-2 text-sm ${
-                message.type === 'erreur' ? 'bg-red-50 text-red-800' : 'bg-[#DDF5E6] text-[#145C32]'
+                message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'
               }`}
             >
               {message.texte}

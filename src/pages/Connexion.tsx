@@ -22,7 +22,7 @@ export default function Connexion() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-white lg:flex-row lg:bg-fond">
+    <main className="flex min-h-dvh flex-col bg-carte lg:flex-row lg:bg-fond">
       <section className="flex flex-col justify-between gap-8 bg-corail px-6 pt-14 pb-8 text-nuit lg:w-[44%] lg:max-w-[560px] lg:p-14">
         <div className="flex items-center gap-3">
           <img src="/favicon.svg" alt="" className="size-11 rounded-xl ring-2 ring-white/70" />
@@ -66,12 +66,12 @@ export default function Connexion() {
             onChange={setMotDePasse}
             autoComplete="current-password"
           />
-          <Link to="/mot-de-passe-oublie" className="-mt-2 self-end text-sm font-semibold text-marque-fonce hover:underline">
+          <Link to="/mot-de-passe-oublie" className="-mt-2 self-end text-sm font-semibold text-marque-texte hover:underline">
             Mot de passe oublié ?
           </Link>
 
           {erreur && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
               {erreur}
             </p>
           )}

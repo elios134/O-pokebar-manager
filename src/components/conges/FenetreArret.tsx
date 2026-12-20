@@ -129,7 +129,7 @@ export default function FenetreArret({
             {jours} jour{jours > 1 ? 's' : ''}
           </p>
         ) : (
-          <p className="-mt-2 text-[13px] font-semibold text-red-800">
+          <p className="-mt-2 text-[13px] font-semibold text-alerte-texte">
             La date de fin doit être après la date de début.
           </p>
         )}
@@ -162,7 +162,7 @@ export default function FenetreArret({
           </label>
         )}
         {admin && employe && datesValides && horaires > 0 && (
-          <label className="flex items-start gap-3 rounded-lg bg-[#FFF1C2] px-3 py-2.5 text-sm text-[#6B4E00]">
+          <label className="flex items-start gap-3 rounded-lg bg-attention-doux px-3 py-2.5 text-sm text-attention-texte">
             <input
               type="checkbox"
               checked={retirer}
@@ -179,7 +179,7 @@ export default function FenetreArret({
           <p className="text-[13px] text-gris">Votre responsable est prévenu tout de suite. Lui seul voit la photo.</p>
         )}
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}

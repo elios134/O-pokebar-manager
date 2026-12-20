@@ -68,7 +68,7 @@ export default function HistoriqueChecklists() {
         <select
           value={liste.id}
           onChange={(e) => setChoisie(e.target.value)}
-          className="h-11 rounded-lg border border-[#C9CCD4] bg-white px-2"
+          className="h-11 rounded-lg border border-ligne-forte bg-carte px-2"
         >
           {listes.map((l) => (
             <option key={l.id} value={l.id}>
@@ -77,10 +77,10 @@ export default function HistoriqueChecklists() {
           ))}
         </select>
       </label>
-      <div className="overflow-x-auto rounded-2xl border border-ligne bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-ligne bg-carte">
         <table className="w-full min-w-[720px] border-collapse text-[13px]">
           <caption className="sr-only">Historique de la liste {liste.nom} sur 7 jours</caption>
-          <thead className="bg-[#F8F9FB] text-gris">
+          <thead className="bg-doux text-gris">
             <tr>
               <th className="px-3 py-2 text-left font-semibold">Tâche</th>
               {jours.map((j) => (
@@ -101,7 +101,7 @@ export default function HistoriqueChecklists() {
                   const c = coches.find((x) => x.tache_id === t.id && x.jour === j)
                   if (c)
                     return (
-                      <td key={j} className="px-2 py-2 text-center text-[#145C32]">
+                      <td key={j} className="px-2 py-2 text-center text-ok-texte">
                         {(c.coche_par && noms[c.coche_par]) || '—'}
                         <span className="block text-xs">{heureLocale(new Date(c.coche_le))}</span>
                       </td>
@@ -119,7 +119,7 @@ export default function HistoriqueChecklists() {
                       </td>
                     )
                   return (
-                    <td key={j} className="bg-[#FDE2E2] px-2 py-2 text-center font-bold text-[#9B1C1C]">
+                    <td key={j} className="bg-alerte-doux px-2 py-2 text-center font-bold text-alerte-texte">
                       Oublié
                     </td>
                   )

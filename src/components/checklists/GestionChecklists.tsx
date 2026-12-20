@@ -5,7 +5,7 @@ import { champ } from '../Fenetre'
 import Message, { type TypeMessage } from '../Message'
 
 const puce = (actif: boolean) =>
-  `h-10 rounded-full px-4 text-sm ${actif ? 'bg-encre font-bold text-white' : 'border border-[#C9CCD4] bg-white font-semibold'}`
+  `h-10 rounded-full px-4 text-sm ${actif ? 'bg-encre font-bold text-fond' : 'border border-ligne-forte bg-carte font-semibold'}`
 
 /** Admin : créer les listes, choisir les jours, réserver une liste à la cuisine, ajouter / retirer des tâches. */
 export default function GestionChecklists() {
@@ -122,7 +122,7 @@ export default function GestionChecklists() {
         <button
           type="submit"
           disabled={!nouvelle.trim()}
-          className="h-12 rounded-xl bg-marque px-4 font-bold text-white hover:bg-marque-fonce disabled:opacity-50"
+          className="h-12 rounded-xl bg-marque px-4 font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
         >
           Créer
         </button>
@@ -131,14 +131,14 @@ export default function GestionChecklists() {
       {actuelle && (
         <section
           aria-label={`Liste ${actuelle.nom}`}
-          className="flex flex-col gap-3 rounded-2xl border border-ligne bg-white p-4"
+          className="flex flex-col gap-3 rounded-2xl border border-ligne bg-carte p-4"
         >
           <div className="flex items-center gap-2">
             <h2 className="mr-auto text-lg font-extrabold">{actuelle.nom}</h2>
             <button
               type="button"
               onClick={() => void supprimerListe()}
-              className="h-9 rounded-lg px-2 text-sm font-semibold text-[#9B1C1C] hover:bg-red-50"
+              className="h-9 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
             >
               Supprimer la liste
             </button>
@@ -161,7 +161,7 @@ export default function GestionChecklists() {
                   type="button"
                   aria-pressed={actuelle.jours.includes(i + 1)}
                   onClick={() => basculerJour(i + 1)}
-                  className={`h-10 w-12 rounded-lg text-sm ${actuelle.jours.includes(i + 1) ? 'bg-marque font-bold text-white' : 'border border-[#C9CCD4] bg-white font-semibold text-gris'}`}
+                  className={`h-10 w-12 rounded-lg text-sm ${actuelle.jours.includes(i + 1) ? 'bg-marque font-bold text-sur-marque' : 'border border-ligne-forte bg-carte font-semibold text-gris'}`}
                 >
                   {nom}
                 </button>
@@ -177,7 +177,7 @@ export default function GestionChecklists() {
                     type="button"
                     onClick={() => void retirerTache(t)}
                     aria-label={`Retirer la tâche ${t.texte}`}
-                    className="h-9 rounded-lg px-2 text-sm font-semibold text-[#9B1C1C] hover:bg-red-50"
+                    className="h-9 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
                   >
                     Retirer
                   </button>
@@ -198,7 +198,7 @@ export default function GestionChecklists() {
             <button
               type="submit"
               disabled={!tache.trim()}
-              className="h-12 rounded-xl bg-marque px-4 font-bold text-white hover:bg-marque-fonce disabled:opacity-50"
+              className="h-12 rounded-xl bg-marque px-4 font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
             >
               Ajouter
             </button>

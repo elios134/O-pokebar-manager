@@ -109,7 +109,7 @@ export default function FenetreAjoutConge({
             {jours} jour{jours > 1 ? 's' : ''}
           </p>
         ) : (
-          <p className="-mt-2 text-[13px] font-semibold text-red-800">La date de fin doit être après la date de début.</p>
+          <p className="-mt-2 text-[13px] font-semibold text-alerte-texte">La date de fin doit être après la date de début.</p>
         )}
         <label className={etiquette}>
           Motif (facultatif)
@@ -123,7 +123,7 @@ export default function FenetreAjoutConge({
           />
         </label>
         {employe && datesValides && horaires > 0 && (
-          <label className="flex items-start gap-3 rounded-lg bg-[#FFF1C2] px-3 py-2.5 text-sm text-[#6B4E00]">
+          <label className="flex items-start gap-3 rounded-lg bg-attention-doux px-3 py-2.5 text-sm text-attention-texte">
             <input type="checkbox" checked={retirer} onChange={(e) => setRetirer(e.target.checked)} className="mt-0.5 size-5 accent-marque" />
             <span>
               {horaires} horaire{horaires > 1 ? 's' : ''} déjà prévu{horaires > 1 ? 's' : ''} pendant ce congé.{' '}
@@ -132,7 +132,7 @@ export default function FenetreAjoutConge({
           </label>
         )}
         {erreur && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
             {erreur}
           </p>
         )}

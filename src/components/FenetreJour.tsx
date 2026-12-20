@@ -25,7 +25,7 @@ export default function FenetreJour({
           <div
             key={c.id}
             className={`rounded-xl px-4 py-3 text-sm ${
-              c.statut === 'accepte' ? 'bg-[#DCEBFF] text-[#1E4E8C]' : 'border border-dashed border-[#3B76C4] text-[#1E4E8C]'
+              c.statut === 'accepte' ? 'bg-info-doux text-info-texte' : 'border border-dashed border-info text-info-texte'
             }`}
           >
             <div className="font-bold">{estArret(c) ? 'Arrêt maladie' : c.statut === 'accepte' ? 'Congé' : 'Congé demandé (en attente de réponse)'}</div>

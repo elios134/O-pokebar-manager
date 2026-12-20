@@ -40,7 +40,7 @@ export function CarteNotifications() {
   }
 
   return (
-    <section className="rounded-2xl border border-ligne bg-white p-5">
+    <section className="rounded-2xl border border-ligne bg-carte p-5">
       <h2 className="text-lg font-extrabold">Notifications sur cet appareil</h2>
       <p className="mt-1 text-sm text-gris" role="status">
         {TEXTES[etat]}
@@ -83,7 +83,7 @@ export function BandeauNotifications() {
   }
 
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-ligne bg-white px-4 py-3">
+    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-ligne bg-carte px-4 py-3">
       <span className="mr-auto text-sm font-semibold">Être prévenu sur ce téléphone quand votre planning change ?</span>
       <button type="button" onClick={fermer} className="h-10 rounded-lg px-3 text-sm font-semibold text-gris hover:bg-fond">
         Non merci
@@ -95,7 +95,7 @@ export function BandeauNotifications() {
           setEtat(e)
           if (e !== 'inactif') fermer()
         }}
-        className="h-10 rounded-lg bg-marque px-4 text-sm font-bold text-white hover:bg-marque-fonce"
+        className="h-10 rounded-lg bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce"
       >
         Activer
       </button>
