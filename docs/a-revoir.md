@@ -45,3 +45,18 @@ Problème rencontré :
 Pistes si on y revient : vérifier plus tard si Google finit par charger le lien ; sinon, vraie appli
 Android (écrit directement dans l'agenda du téléphone) ou synchronisation via l'API Google Agenda
 (validation Google nécessaire). En attendant, il reste le fichier à importer une seule fois (sans mise à jour).
+
+## Google Agenda (beta, 21/12/2026) — où on en est
+
+Code fini et poussé sur `Beta-test` (bouton « Connecter mon Google Agenda », onglet Android / Samsung de « Ajouter à l'agenda »).
+- Fonction serveur `google-agenda` déployée (verify_jwt off). Répond 503 tant que les secrets Google manquent.
+- Coffre Supabase : `google_agenda_url` et `google_agenda_cle` créés.
+- **À faire 1** : appliquer la migration `supabase/migrations/20261221100000_google_agenda.sql` sur la base (pas encore appliquée : question Supabase restée sans réponse).
+- **À faire 2** (Google Cloud, en cours : étape « activer Google Calendar API ») :
+  1. Projet « O'pokebar » → API et services → Bibliothèque → activer Google Calendar API.
+  2. Écran de consentement OAuth : Externe, nom O'pokebar, accès `.../auth/calendar.app.created` (+ openid, email), puis **Publier l'application** (sinon reconnexion chaque semaine).
+  3. Identifiants → ID client OAuth → Application Web → URI de redirection :
+     `https://cdbdlfpckmwjkwcnhmao.supabase.co/functions/v1/google-agenda`
+- **À faire 3** : Supabase → Edge Functions → Secrets : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (jamais dans le chat).
+- **Puis tester** sur la beta : connecter, vérifier l'agenda « O'pokebar » dans Google Agenda et Samsung, modifier un horaire (≈ 1 min), déconnecter.
+- Autres questions en attente : supprimer le lien agenda d'essai `cdad26eb…` dans `agenda_liens` ?
