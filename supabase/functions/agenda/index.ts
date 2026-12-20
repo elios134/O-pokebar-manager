@@ -6,7 +6,10 @@ import { construireIcs, type Horaire } from './ics.ts'
 
 Deno.serve(async (req) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Méthode non autorisée.', { status: 405 })
-  const jeton = new URL(req.url).searchParams.get('jeton')?.replace(/\.ics$/, '') ?? ''
+  const params = new URL(req.url).searchParams
+  const jeton = params.get('jeton')?.replace(/\.ics$/, '') ?? ''
+  // « telecharger » : le téléphone enregistre le fichier (import unique) au lieu de l'afficher.
+  const telecharger = params.has('telecharger')
   if (!/^[0-9a-f]{64}$/.test(jeton)) return new Response('Lien invalide.', { status: 404 })
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
@@ -23,7 +26,7 @@ Deno.serve(async (req) => {
   return new Response(req.method === 'HEAD' ? null : construireIcs(horaires), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': 'inline; filename="opokebar.ics"',
+      'Content-Disposition': `${telecharger ? 'attachment' : 'inline'}; filename="opokebar.ics"`,
       'Cache-Control': 'private, max-age=300',
     },
   })

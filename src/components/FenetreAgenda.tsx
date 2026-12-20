@@ -14,6 +14,9 @@ export default function FenetreAgenda({ onFermer }: { onFermer: () => void }) {
   const [erreur, setErreur] = useState(false)
   const [copie, setCopie] = useState(false)
   const [change, setChange] = useState(false)
+  const [appareil, setAppareil] = useState<'iphone' | 'android'>(() =>
+    /android/i.test(navigator.userAgent) ? 'android' : 'iphone',
+  )
 
   function charger(nouveau: boolean) {
     void supabase.rpc('mon_lien_agenda', { p_nouveau: nouveau }).then(({ data, error }) => {
@@ -67,23 +70,83 @@ export default function FenetreAgenda({ onFermer }: { onFermer: () => void }) {
           !erreur && <p className="text-gris">Chargement…</p>
         ) : (
           <>
-            <a href={webcal} className={`${gros} bg-marque text-sur-marque hover:bg-marque-fonce`}>
-              iPhone ou iPad
-            </a>
-            <a
-              href={google}
-              target="_blank"
-              rel="noreferrer"
-              className={`${gros} border border-ligne-forte bg-carte text-encre hover:bg-doux`}
-            >
-              Android (Google Agenda)
-            </a>
+            <div role="tablist" aria-label="Téléphone" className="grid grid-cols-2 gap-1 rounded-2xl bg-doux p-1">
+              {(
+                [
+                  ['iphone', 'iPhone / iPad'],
+                  ['android', 'Android / Samsung'],
+                ] as const
+              ).map(([id, texte]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={appareil === id}
+                  onClick={() => setAppareil(id)}
+                  className={`h-10 rounded-xl text-sm ${appareil === id ? 'bg-carte font-semibold shadow-sm' : 'font-medium text-gris'}`}
+                >
+                  {texte}
+                </button>
+              ))}
+            </div>
+
+            {appareil === 'iphone' ? (
+              <>
+                <a href={webcal} className={`${gros} bg-marque text-sur-marque hover:bg-marque-fonce`}>
+                  Ajouter à l'agenda de l'iPhone
+                </a>
+                <p className="text-xs text-gris">Puis appuyez sur « S'abonner » dans la fenêtre qui s'ouvre.</p>
+              </>
+            ) : (
+              <>
+                <section aria-label="Avec Google Agenda" className="flex flex-col gap-2 rounded-[20px] bg-fond p-3.5">
+                  <h3 className="text-[15px] font-bold">1. Avec votre compte Google (gratuit)</h3>
+                  <p className="text-xs text-gris">
+                    Marche aussi avec l'appli Calendrier Samsung : ensuite, dans Calendrier, menu ☰ → Gérer les
+                    calendriers → activez « O'pokebar » sous votre compte Google.
+                  </p>
+                  <a
+                    href={google}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${gros} bg-marque text-sur-marque hover:bg-marque-fonce`}
+                  >
+                    Ajouter via Google Agenda
+                  </a>
+                  <p className="text-xs text-gris">
+                    Si la page Google s'affiche mal sur le téléphone : copiez le lien ci-dessous et, sur un ordinateur,
+                    ouvrez Google Agenda → Autres agendas « + » → À partir de l'URL.
+                  </p>
+                </section>
+                <section aria-label="Avec ICSx⁵" className="flex flex-col gap-2 rounded-[20px] bg-fond p-3.5">
+                  <h3 className="text-[15px] font-bold">2. Avec l'appli ICSx⁵</h3>
+                  <p className="text-xs text-gris">
+                    Tout se fait sur le téléphone, sans compte Google.{' '}
+                    <a
+                      href="https://play.google.com/store/apps/details?id=at.bitfire.icsdroid"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-encre underline"
+                    >
+                      Installez ICSx⁵
+                    </a>
+                    , puis :
+                  </p>
+                  <a href={webcal} className={`${gros} border border-ligne-forte bg-carte text-encre hover:bg-doux`}>
+                    Ouvrir dans ICSx⁵
+                  </a>
+                </section>
+                <a href={`${https}&telecharger=1`} className="text-center text-sm font-semibold text-marque-texte">
+                  Ou télécharger le fichier (une seule fois, sans mise à jour)
+                </a>
+              </>
+            )}
             <button
               type="button"
               onClick={() => void copier()}
               className="h-11 text-sm font-semibold text-marque-texte"
             >
-              {copie ? 'Lien copié' : 'Copier le lien (autre agenda)'}
+              {copie ? 'Lien copié' : 'Copier le lien'}
             </button>
             {change && (
               <p role="status" className="rounded-2xl bg-ok-doux px-3 py-2 text-sm text-ok-texte">
