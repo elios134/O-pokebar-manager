@@ -39,7 +39,7 @@ for (const [nom, taille] of [
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await page.waitForURL('**/mon-planning')
   const semaine = page.getByRole('region', { name: 'Cette semaine' })
-  await page.getByRole('list', { name: 'Services de la semaine' }).waitFor()
+  await semaine.getByRole('button', { name: /de travail/ }).first().waitFor()
   const cellule = (j) =>
     semaine
       .getByRole('list')
@@ -64,11 +64,8 @@ for (const [nom, taille] of [
   await f.getByRole('button', { name: 'Fermer', exact: true }).last().click()
   await f.waitFor({ state: 'detached' })
 
-  // Service de nuit (jeudi 18:00 – 02:00), en cliquant sur l'horaire dans la liste de la semaine
-  await page
-    .getByRole('list', { name: 'Services de la semaine' })
-    .getByRole('button', { name: /18:00 – 02:00/ })
-    .click()
+  // Service de nuit (jeudi 18:00 – 02:00)
+  await semaine.getByRole('button', { name: /de travail, à partir de 18:00/ }).click()
   await f.waitFor()
   verif(
     `${nom} : service de nuit indiqué « lendemain »`,

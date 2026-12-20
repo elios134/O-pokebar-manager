@@ -8,7 +8,7 @@ const db = creerBase()
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'allow' })
 const page = await ctx.newPage(); await brancher(page, db); page.on('dialog', (d) => d.accept())
 
-const services = page.getByRole('list', { name: 'Services de la semaine' }).getByRole('listitem')
+const services = page.getByRole('region', { name: 'Cette semaine' }).getByRole('button', { name: /de travail/ })
 await page.goto(B + '/connexion')
 await page.getByLabel('Email').fill('lea@x.fr'); await page.getByLabel('Mot de passe', { exact: true }).fill('secret')
 await page.getByRole('button', { name: 'Se connecter' }).click(); await page.waitForURL('**/mon-planning')

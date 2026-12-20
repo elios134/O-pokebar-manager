@@ -419,34 +419,6 @@ export default function MonPlanning() {
                   )
                 })}
               </ul>
-              {jours.some((j) => j.horaires.length) && (
-                <ul
-                  aria-label="Services de la semaine"
-                  className="flex flex-col divide-y divide-ligne border-t border-ligne"
-                >
-                  {jours
-                    .flatMap((j) => j.horaires)
-                    .map((h) => (
-                      <li key={h.id}>
-                        <button
-                          type="button"
-                          onClick={() => setDetail(jourLocal(new Date(h.debut)))}
-                          className="flex w-full items-center gap-3 py-2.5 text-left text-sm"
-                        >
-                          <span className="w-24 shrink-0 font-semibold first-letter:uppercase">
-                            {new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' }).format(
-                              new Date(h.debut),
-                            )}
-                          </span>
-                          <span className="font-bold">
-                            {heureLocale(new Date(h.debut))} – {heureLocale(new Date(h.fin))}
-                          </span>
-                          <span className="ml-auto truncate text-[13px] text-gris">{h.note ?? ''}</span>
-                        </button>
-                      </li>
-                    ))}
-                </ul>
-              )}
             </section>
           )}
         </div>
