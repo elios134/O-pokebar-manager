@@ -26,3 +26,22 @@ Correction proposée (pas encore validée par le client) :
 Déjà fait : le compteur est caché aux employés dans l'app (29/10). Reste à le réserver à l'admin
 aussi dans la base (fonction `soldes_conges` et table `conges_corrections`), et à couper la notification
 « Solde de congés corrigé » envoyée à l'employé.
+
+## Agenda du téléphone (beta, 20/12/2026)
+
+Ce qui est en place : chaque employé a un lien secret (table `agenda_liens`, fonction serveur `agenda`)
+qui donne ses horaires au format agenda (.ics). Bouton « Ajouter à l'agenda » sur l'accueil et dans « Mon compte ».
+
+Problème rencontré :
+- **iPhone** : l'abonnement par lien marche directement (`webcal://`). Pas encore testé sur un vrai iPhone.
+- **Android / Samsung** : le Calendrier Samsung ne sait pas s'abonner à un lien ; il passe par le compte Google.
+- **Google Agenda** : il dit « agenda ajouté », mais les journaux Supabase montrent qu'il **n'est jamais venu
+  chercher le lien**, ni avec `webcal://` ni avec le lien `https://` direct. Cause pas trouvée
+  (premier chargement très lent, ou lien refusé sans message).
+- Sur téléphone, la page Google ne permet pas vraiment d'ajouter un agenda par lien (seulement depuis la
+  version ordinateur de Google Agenda).
+- ICSx⁵ (appli Android qui s'abonne au lien) : retirée à la demande du client.
+
+Pistes si on y revient : vérifier plus tard si Google finit par charger le lien ; sinon, vraie appli
+Android (écrit directement dans l'agenda du téléphone) ou synchronisation via l'API Google Agenda
+(validation Google nécessaire). En attendant, il reste le fichier à importer une seule fois (sans mise à jour).
