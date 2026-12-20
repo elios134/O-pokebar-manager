@@ -53,6 +53,7 @@ const db = creerBase()
   const { ctx, page } = await ouvrir(db, TEL)
   await page.goto(B + '/connexion')
   await page.getByRole('link', { name: 'Mot de passe oublié ?' }).click(); await page.waitForURL('**/mot-de-passe-oublie')
+  await page.getByRole('button', { name: 'Envoyer le lien' }).waitFor()
   await page.getByLabel('Email').fill('karim@x.fr'); await page.getByRole('button', { name: 'Envoyer le lien' }).click()
   await page.getByRole('status').waitFor()
   const r = db.recuperations?.[0]
