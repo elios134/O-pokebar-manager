@@ -22,7 +22,7 @@ async function connecter(page, email) {
   await connecter(page, 'admin@x.fr'); await page.waitForURL('**/admin/planning')
   await page.getByRole('button', { name: /^Léa Martin, lundi/ }).waitFor()
   await page.getByRole('button', { name: 'Exporter en PDF' }).click(); await page.waitForURL('**/impression?*')
-  await page.locator('tbody tr').first().waitFor()
+  await page.locator('tbody tr', { hasText: '09:00' }).first().waitFor()
   const texte = await page.locator('table').innerText()
   verif('tableau : Léa 09:00–17:00 avec pause', texte.includes('09:00–17:00') && texte.includes('pause 12:00–13:00'))
   verif('tableau : service de nuit 18:00–02:00', texte.includes('18:00–02:00'))

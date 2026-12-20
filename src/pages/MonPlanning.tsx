@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CarteChecklists from '../components/checklists/CarteChecklists'
 import FenetreAgenda from '../components/FenetreAgenda'
@@ -6,6 +6,7 @@ import FenetreEquipeDuJour from '../components/FenetreEquipeDuJour'
 import FenetreJour from '../components/FenetreJour'
 import Gabarit from '../components/Gabarit'
 import { IconeSoleil } from '../components/Icones'
+import VueMois from '../components/planning/VueMois'
 import { BandeauNotifications } from '../components/pwa/Notifications'
 import { useAuth } from '../auth/AuthContext'
 import {
@@ -100,6 +101,35 @@ async function lirePeriode(id: string, de: Date, a: Date): Promise<(PlanningGard
   return { quand: null, horaires: horaires.data as Horaire[], conges: tous }
 }
 
+type Vue = 'semaine' | 'mois'
+const CLE_VUE = 'opk:vuePlanning'
+function lireVue(): Vue {
+  try {
+    return localStorage.getItem(CLE_VUE) === 'mois' ? 'mois' : 'semaine'
+  } catch {
+    return 'semaine'
+  }
+}
+
+/** Choix « Semaine / Mois ». */
+function ChoixVue({ vue, onChoisir, className = '' }: { vue: Vue; onChoisir: (v: Vue) => void; className?: string }) {
+  return (
+    <div role="group" aria-label="Affichage" className={`grid grid-cols-2 gap-1 rounded-2xl bg-doux p-1 ${className}`}>
+      {(['semaine', 'mois'] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={vue === v}
+          onClick={() => onChoisir(v)}
+          className={`h-10 rounded-xl px-4 text-sm ${vue === v ? 'bg-carte font-semibold text-encre shadow-sm' : 'font-medium text-gris'}`}
+        >
+          {v === 'semaine' ? 'Semaine' : 'Mois'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** « dans 2 h », « en cours », « demain »… pour le prochain service. */
 function bientot(h: Horaire, maintenant: number) {
   const debut = new Date(h.debut).getTime()
@@ -126,6 +156,19 @@ export default function MonPlanning() {
   const [detail, setDetail] = useState<string | null>(null)
   const [equipe, setEquipe] = useState(false)
   const [agenda, setAgenda] = useState(false)
+  const [vue, setVue] = useState<Vue>(lireVue)
+  const choisirVue = (v: Vue) => {
+    setVue(v)
+    try {
+      localStorage.setItem(CLE_VUE, v)
+    } catch {
+      // Pas de stockage (navigation privée) : le choix vaut pour cette visite.
+    }
+  }
+  const chargerMois = useCallback(
+    (de: Date, a: Date) => (profil ? lirePeriode(profil.id, de, a) : Promise.resolve(null)),
+    [profil],
+  )
 
   // La semaine affichée.
   useEffect(() => {
@@ -201,6 +244,7 @@ export default function MonPlanning() {
     <Gabarit
       titre={`Bonjour ${profil?.prenom ?? ''}`}
       surtitre={fmtAujourdhui.format(maintenant).replace(/^./, (c) => c.toUpperCase())}
+      actions={<ChoixVue vue={vue} onChoisir={choisirVue} className="hidden md:grid" />}
     >
       {erreur && (
         <p role="alert" className="mb-3 rounded-xl bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
@@ -270,139 +314,152 @@ export default function MonPlanning() {
           </section>
 
           {/* Semaine */}
-          <section aria-label={titreSemaine} className={`${carte} flex flex-col gap-3 p-4`}>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                aria-label="Semaine précédente"
-                onClick={() => setLundi((l) => plus(l, -7))}
-                className="flex size-9 items-center justify-center rounded-xl text-gris hover:bg-doux"
-              >
-                <svg
-                  aria-hidden="true"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
+          {vue === 'semaine' && (
+            <section aria-label={titreSemaine} className={`${carte} flex flex-col gap-3 p-4`}>
+              <ChoixVue vue={vue} onChoisir={choisirVue} className="md:hidden" />
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Semaine précédente"
+                  onClick={() => setLundi((l) => plus(l, -7))}
+                  className="flex size-9 items-center justify-center rounded-xl text-gris hover:bg-doux"
                 >
-                  <path d="m15 6-6 6 6 6" />
-                </svg>
-              </button>
-              <h2 className="text-[17px] font-bold">{titreSemaine}</h2>
-              <button
-                type="button"
-                aria-label="Semaine suivante"
-                onClick={() => setLundi((l) => plus(l, 7))}
-                className="mr-auto flex size-9 items-center justify-center rounded-xl text-gris hover:bg-doux"
-              >
-                <svg
-                  aria-hidden="true"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="m15 6-6 6 6 6" />
+                  </svg>
+                </button>
+                <h2 className="text-[17px] font-bold">{titreSemaine}</h2>
+                <button
+                  type="button"
+                  aria-label="Semaine suivante"
+                  onClick={() => setLundi((l) => plus(l, 7))}
+                  className="mr-auto flex size-9 items-center justify-center rounded-xl text-gris hover:bg-doux"
                 >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </button>
-              <span className="text-[13px] text-gris">
-                {semaine ? `${formatHeures(totalHeures)} · ${nbServices} service${nbServices > 1 ? 's' : ''}` : '…'}
-              </span>
-            </div>
-            <ul className="grid grid-cols-7 gap-1.5">
-              {jours.map((j, i) => {
-                const auj = j.jour === aujourdhui
-                const premier = j.horaires[0]
-                const c = j.conges[0]
-                const heures = j.horaires.reduce(
-                  (t, h) => t + dureeHeures(new Date(h.debut), new Date(h.fin), h.pause_minutes),
-                  0,
-                )
-                const etiquette = premier
-                  ? `${formatHeures(heures)} de travail, à partir de ${heureLocale(new Date(premier.debut))}`
-                  : c
-                    ? estArret(c)
-                      ? 'arrêt maladie'
-                      : c.statut === 'accepte'
-                        ? 'congé'
-                        : 'congé demandé'
-                    : 'repos'
-                return (
-                  <li key={j.jour}>
-                    <button
-                      type="button"
-                      onClick={() => setDetail(j.jour)}
-                      aria-label={`${formatJour.format(new Date(`${j.jour}T12:00`))} : ${etiquette}`}
-                      className={`flex w-full flex-col items-center gap-1.5 text-[11px] ${auj ? 'font-bold text-encre' : 'text-gris'}`}
-                    >
-                      {LETTRES[i]}
-                      <span
-                        className={`flex h-[52px] w-full flex-col items-center justify-center rounded-xl text-xs font-bold ${
-                          premier
-                            ? auj
-                              ? 'bg-marque text-sur-marque'
-                              : 'bg-marque-doux text-marque-texte'
-                            : c
-                              ? 'bg-info-doux text-[10px] text-info-texte'
-                              : 'bg-doux text-[10px] font-medium text-gris'
-                        }`}
-                      >
-                        {premier ? (
-                          <>
-                            {heureCourte(premier.debut)}
-                            <span className="text-[10px] font-medium">{formatHeures(heures)}</span>
-                          </>
-                        ) : c ? (
-                          estArret(c) ? (
-                            'maladie'
-                          ) : (
-                            'congé'
-                          )
-                        ) : (
-                          'repos'
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-            {jours.some((j) => j.horaires.length) && (
-              <ul
-                aria-label="Services de la semaine"
-                className="flex flex-col divide-y divide-ligne border-t border-ligne"
-              >
-                {jours
-                  .flatMap((j) => j.horaires)
-                  .map((h) => (
-                    <li key={h.id}>
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </button>
+                <span className="text-[13px] text-gris">
+                  {semaine ? `${formatHeures(totalHeures)} · ${nbServices} service${nbServices > 1 ? 's' : ''}` : '…'}
+                </span>
+              </div>
+              <ul className="grid grid-cols-7 gap-1.5">
+                {jours.map((j, i) => {
+                  const auj = j.jour === aujourdhui
+                  const premier = j.horaires[0]
+                  const c = j.conges[0]
+                  const heures = j.horaires.reduce(
+                    (t, h) => t + dureeHeures(new Date(h.debut), new Date(h.fin), h.pause_minutes),
+                    0,
+                  )
+                  const etiquette = premier
+                    ? `${formatHeures(heures)} de travail, à partir de ${heureLocale(new Date(premier.debut))}`
+                    : c
+                      ? estArret(c)
+                        ? 'arrêt maladie'
+                        : c.statut === 'accepte'
+                          ? 'congé'
+                          : 'congé demandé'
+                      : 'repos'
+                  return (
+                    <li key={j.jour}>
                       <button
                         type="button"
-                        onClick={() => setDetail(jourLocal(new Date(h.debut)))}
-                        className="flex w-full items-center gap-3 py-2.5 text-left text-sm"
+                        onClick={() => setDetail(j.jour)}
+                        aria-label={`${formatJour.format(new Date(`${j.jour}T12:00`))} : ${etiquette}`}
+                        className={`flex w-full flex-col items-center gap-1.5 text-[11px] ${auj ? 'font-bold text-encre' : 'text-gris'}`}
                       >
-                        <span className="w-24 shrink-0 font-semibold first-letter:uppercase">
-                          {new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' }).format(
-                            new Date(h.debut),
+                        {LETTRES[i]}
+                        <span
+                          className={`flex h-[52px] w-full flex-col items-center justify-center rounded-xl text-xs font-bold ${
+                            premier
+                              ? auj
+                                ? 'bg-marque text-sur-marque'
+                                : 'bg-marque-doux text-marque-texte'
+                              : c
+                                ? 'bg-info-doux text-[10px] text-info-texte'
+                                : 'bg-doux text-[10px] font-medium text-gris'
+                          }`}
+                        >
+                          {premier ? (
+                            <>
+                              {heureCourte(premier.debut)}
+                              <span className="text-[10px] font-medium">{formatHeures(heures)}</span>
+                            </>
+                          ) : c ? (
+                            estArret(c) ? (
+                              'maladie'
+                            ) : (
+                              'congé'
+                            )
+                          ) : (
+                            'repos'
                           )}
                         </span>
-                        <span className="font-bold">
-                          {heureLocale(new Date(h.debut))} – {heureLocale(new Date(h.fin))}
-                        </span>
-                        <span className="ml-auto truncate text-[13px] text-gris">{h.note ?? ''}</span>
                       </button>
                     </li>
-                  ))}
+                  )
+                })}
               </ul>
-            )}
-          </section>
+              {jours.some((j) => j.horaires.length) && (
+                <ul
+                  aria-label="Services de la semaine"
+                  className="flex flex-col divide-y divide-ligne border-t border-ligne"
+                >
+                  {jours
+                    .flatMap((j) => j.horaires)
+                    .map((h) => (
+                      <li key={h.id}>
+                        <button
+                          type="button"
+                          onClick={() => setDetail(jourLocal(new Date(h.debut)))}
+                          className="flex w-full items-center gap-3 py-2.5 text-left text-sm"
+                        >
+                          <span className="w-24 shrink-0 font-semibold first-letter:uppercase">
+                            {new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' }).format(
+                              new Date(h.debut),
+                            )}
+                          </span>
+                          <span className="font-bold">
+                            {heureLocale(new Date(h.debut))} – {heureLocale(new Date(h.fin))}
+                          </span>
+                          <span className="ml-auto truncate text-[13px] text-gris">{h.note ?? ''}</span>
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
+
+        {vue === 'mois' && (
+          <div className="lg:col-span-2 lg:row-start-1">
+            <VueMois
+              aujourdhui={aujourdhui}
+              charger={chargerMois}
+              choix={<ChoixVue vue={vue} onChoisir={choisirVue} className="md:hidden" />}
+            />
+          </div>
+        )}
 
         <div className="flex flex-col gap-3 lg:gap-4">
           <CarteChecklists />
