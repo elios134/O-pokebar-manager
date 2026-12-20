@@ -15,12 +15,12 @@ for (const [nom, taille] of [['ordinateur', { width: 1280, height: 900 }], ['té
   await page.goto(B + '/connexion')
   await page.getByLabel('Email').fill('lea@x.fr'); await page.getByLabel('Mot de passe', { exact: true }).fill('secret')
   await page.getByRole('button', { name: 'Se connecter' }).click(); await page.waitForURL('**/mon-planning')
-  await page.getByRole('button', { name: 'Mois' }).click()
-  await page.locator('.fc-daygrid-event').first().waitFor()
-  const cellule = (j) => page.locator(`td.fc-daygrid-day[data-date="${j}"] .fc-daygrid-day-frame`)
+  const semaine = page.getByRole('region', { name: 'Cette semaine' })
+  await page.getByRole('list', { name: 'Services de la semaine' }).waitFor()
+  const cellule = (j) => semaine.getByRole('list').first().getByRole('listitem').nth([0, 1, 2, 3, 4, 5, 6].find((n) => jour(n) === j)).getByRole('button')
 
   // Clic sur le lundi (horaire avec pause et note)
-  await cellule(jour(0)).click({ position: { x: 4, y: 4 } })
+  await cellule(jour(0)).click()
   const f = page.getByRole('dialog')
   await f.waitFor()
   const t = await f.innerText()
@@ -28,14 +28,14 @@ for (const [nom, taille] of [['ordinateur', { width: 1280, height: 900 }], ['té
   await page.screenshot({ path: `${CAP}/detail-jour-${nom === 'ordinateur' ? 'web' : 'mobile'}.png` })
   await f.getByRole('button', { name: 'Fermer', exact: true }).last().click(); await f.waitFor({ state: 'detached' })
 
-  // Service de nuit (jeudi 18:00 – 02:00), en cliquant sur l'horaire lui-même
-  await cellule(jour(3)).locator('.fc-daygrid-event').first().click()
+  // Service de nuit (jeudi 18:00 – 02:00), en cliquant sur l'horaire dans la liste de la semaine
+  await page.getByRole('list', { name: 'Services de la semaine' }).getByRole('button', { name: /18:00 – 02:00/ }).click()
   await f.waitFor()
   verif(`${nom} : service de nuit indiqué « lendemain »`, (await f.innerText()).includes('18:00 – 02:00') && (await f.innerText()).includes('lendemain'))
   await page.keyboard.press('Escape'); await f.waitFor({ state: 'detached' })
 
   // Jour sans service
-  await cellule(jour(2)).click({ position: { x: 4, y: 4 } })
+  await cellule(jour(2)).click()
   await f.waitFor()
   verif(`${nom} : jour sans service`, (await f.innerText()).includes('Pas de service ce jour-là.'))
   await ctx.close()

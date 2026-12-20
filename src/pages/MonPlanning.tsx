@@ -1,16 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type FullCalendar from '@fullcalendar/react'
-import type { EventSourceFuncArg, EventInput } from '@fullcalendar/core'
-import Calendrier from '../components/Calendrier'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import CarteChecklists from '../components/checklists/CarteChecklists'
 import FenetreEquipeDuJour from '../components/FenetreEquipeDuJour'
 import FenetreJour from '../components/FenetreJour'
 import Gabarit from '../components/Gabarit'
+import { IconeSoleil } from '../components/Icones'
 import { BandeauNotifications } from '../components/pwa/Notifications'
 import { useAuth } from '../auth/AuthContext'
-import { supabase } from '../lib/supabase'
-import { CHAMPS_CONGE, CHAMPS_HORAIRE, type Conge, type Horaire } from '../lib/types'
-import { couleurDe } from '../lib/couleurs'
+import { couleurDe, initiales } from '../lib/couleurs'
 import {
   debutSemaine,
   dureeHeures,
@@ -23,31 +20,8 @@ import {
 } from '../lib/dates'
 import { garder, relire, texteQuand } from '../lib/horsLigne'
 import { arretEnConge, estArret, type ArretMaladie } from '../lib/rh'
-
-const COULEUR = couleurDe(0)
-
-interface Resume {
-  heures: number
-  services: number
-  prochain: Horaire | null
-  /** Les 7 jours de la semaine en cours (lundi → dimanche) avec leurs services. */
-  jours: { jour: string; horaires: Horaire[] }[]
-  aujourdhui: string
-}
-
-const LETTRES = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
-
-/** « dans 2 h », « en cours », « demain »… pour le prochain service. */
-function bientot(h: Horaire) {
-  const maintenant = Date.now()
-  const debut = new Date(h.debut).getTime()
-  if (debut <= maintenant) return 'en cours'
-  const heures = Math.round((debut - maintenant) / 3600000)
-  if (heures < 1) return "dans moins d'1 h"
-  if (jourLocal(new Date(h.debut)) === jourLocal(new Date())) return `dans ${heures} h`
-  if (jourLocal(new Date(h.debut)) === jourSuivant(jourLocal(new Date()))) return 'demain'
-  return `dans ${Math.ceil(heures / 24)} j`
-}
+import { supabase } from '../lib/supabase'
+import { CHAMPS_CONGE, CHAMPS_HORAIRE, type Conge, type Horaire } from '../lib/types'
 
 /** Planning gardé sur l'appareil pour l'afficher sans réseau. */
 interface PlanningGarde {
@@ -55,9 +29,34 @@ interface PlanningGarde {
   conges: Conge[]
 }
 
+interface Present {
+  employe_id: string
+  prenom: string
+  nom: string
+}
+
+const LETTRES = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+const fmtDateCourte = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+const fmtAujourdhui = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+
 const cleGarde = (id: string) => `planning:${id}`
 const chevauche = (h: Horaire, de: Date, a: Date) => new Date(h.debut) < a && new Date(h.fin) > de
 const congeDans = (c: Conge, jourDe: string, jourA: string) => c.debut <= jourA && c.fin >= jourDe
+const plus = (d: Date, jours: number) => {
+  const r = new Date(d)
+  r.setDate(r.getDate() + jours)
+  return r
+}
+/** « du 28 au 30 déc. », « le 28 déc. », « du 30 déc. au 2 janv. » */
+function periode(debut: string, fin: string) {
+  const [d, f] = [new Date(`${debut}T12:00`), new Date(`${fin}T12:00`)]
+  if (debut === fin) return `le ${fmtDateCourte.format(d)}`
+  if (d.getMonth() === f.getMonth()) return `du ${d.getDate()} au ${fmtDateCourte.format(f)}`
+  return `du ${fmtDateCourte.format(d)} au ${fmtDateCourte.format(f)}`
+}
+
+/** « 9h », « 18h30 » */
+const heureCourte = (iso: string) => heureLocale(new Date(iso)).replace(':00', 'h').replace(':', 'h').replace(/^0/, '')
 
 /** Remplace dans la copie locale tout ce qui concerne la période lue par ce qui vient d'arriver. */
 function mettreDeCote(id: string, horaires: Horaire[], conges: Conge[], de: Date, a: Date) {
@@ -69,241 +68,226 @@ function mettreDeCote(id: string, horaires: Horaire[], conges: Conge[], de: Date
   })
 }
 
-function evenements(horaires: Horaire[], conges: Conge[]): EventInput[] {
-  const evenementsConges: EventInput[] = conges.map((c) => ({
-    id: `conge-${c.id}`,
-    title: estArret(c) ? 'Arrêt maladie' : c.statut === 'accepte' ? 'Congé' : 'Congé demandé (en attente)',
-    start: c.debut,
-    end: jourSuivant(c.fin),
-    allDay: true,
-    backgroundColor: c.statut === 'accepte' ? COULEUR.trait : 'var(--c-carte)',
-    borderColor: COULEUR.trait,
-    textColor: c.statut === 'accepte' ? '#FFFFFF' : COULEUR.texte,
-    classNames: c.statut === 'accepte' ? ['conge'] : ['conge', 'conge-attente'],
-    extendedProps: { conge: c },
-  }))
-  return [
-    ...evenementsConges,
-    ...horaires.map((h) => ({
-      id: h.id,
-      title: [h.note || 'Service', textePause(h)].filter(Boolean).join(' · '),
-      start: h.debut,
-      end: h.fin,
-      backgroundColor: COULEUR.fond,
-      borderColor: COULEUR.trait,
-      textColor: COULEUR.texte,
-      extendedProps: { horaire: h, pause: h.pause_debut ? { debut: h.pause_debut, fin: h.pause_fin } : null },
-    })),
+/** Horaires, congés et arrêts de l'employé sur une période (copie de l'appareil si pas de réseau). */
+async function lirePeriode(id: string, de: Date, a: Date): Promise<(PlanningGarde & { quand: number | null }) | null> {
+  const depuisCopie = () => {
+    const copie = relire<PlanningGarde>(cleGarde(id))
+    if (!copie) return null
+    return {
+      quand: copie.quand,
+      horaires: copie.valeur.horaires.filter((h) => chevauche(h, de, a)),
+      conges: copie.valeur.conges.filter((c) => congeDans(c, jourLocal(de), jourLocal(a))),
+    }
+  }
+  if (!navigator.onLine) return depuisCopie()
+  const [horaires, conges, arrets] = await Promise.all([
+    supabase
+      .from('shifts')
+      .select(CHAMPS_HORAIRE)
+      .eq('employe_id', id)
+      .lt('debut', a.toISOString())
+      .gt('fin', de.toISOString())
+      .order('debut'),
+    supabase
+      .from('conges')
+      .select(CHAMPS_CONGE)
+      .eq('employe_id', id)
+      .neq('statut', 'refuse')
+      .lte('debut', jourLocal(a))
+      .gte('fin', jourLocal(de)),
+    supabase
+      .from('arrets_maladie')
+      .select('id, employe_id, debut, fin, cree_le')
+      .eq('employe_id', id)
+      .lte('debut', jourLocal(a))
+      .gte('fin', jourLocal(de)),
+  ])
+  if (horaires.error || conges.error) return depuisCopie()
+  const tous = [
+    ...((conges.data ?? []) as Conge[]),
+    ...((arrets.data ?? []) as Pick<ArretMaladie, 'id' | 'employe_id' | 'debut' | 'fin' | 'cree_le'>[]).map(
+      arretEnConge,
+    ),
   ]
+  mettreDeCote(id, horaires.data as Horaire[], tous, de, a)
+  return { quand: null, horaires: horaires.data as Horaire[], conges: tous }
 }
 
-/** Arrêts maladie de l'employé sur une période (affichés comme des congés). */
-const arrets = (id: string, de: string, a: string) =>
-  supabase
-    .from('arrets_maladie')
-    .select('id, employe_id, debut, fin, cree_le')
-    .eq('employe_id', id)
-    .lte('debut', a)
-    .gte('fin', de)
-const arretsEnConges = (r: { data: unknown }) =>
-  ((r.data ?? []) as Pick<ArretMaladie, 'id' | 'employe_id' | 'debut' | 'fin' | 'cree_le'>[]).map(arretEnConge)
-
-function calculerResume(horaires: Horaire[]): Resume {
-  const lundi = debutSemaine(new Date())
-  const lundiSuivant = new Date(lundi)
-  lundiSuivant.setDate(lundi.getDate() + 7)
-  const semaine = horaires.filter((h) => new Date(h.debut) >= lundi && new Date(h.debut) < lundiSuivant)
-  const maintenant = new Date()
-  const jours = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(lundi)
-    d.setDate(lundi.getDate() + i)
-    const jour = jourLocal(d)
-    return { jour, horaires: semaine.filter((h) => jourLocal(new Date(h.debut)) === jour) }
-  })
-  return {
-    jours,
-    aujourdhui: jourLocal(maintenant),
-    heures: semaine.reduce((t, h) => t + dureeHeures(new Date(h.debut), new Date(h.fin), h.pause_minutes), 0),
-    services: semaine.length,
-    prochain:
-      [...horaires].sort((x, y) => x.debut.localeCompare(y.debut)).find((h) => new Date(h.fin) > maintenant) ?? null,
-  }
+/** « dans 2 h », « en cours », « demain »… pour le prochain service. */
+function bientot(h: Horaire, maintenant: number) {
+  const debut = new Date(h.debut).getTime()
+  if (debut <= maintenant) return 'en cours'
+  const heures = Math.round((debut - maintenant) / 3600000)
+  const auj = jourLocal(new Date(maintenant))
+  if (heures < 1) return "dans moins d'1 h"
+  if (jourLocal(new Date(h.debut)) === auj) return `dans ${heures} h`
+  if (jourLocal(new Date(h.debut)) === jourSuivant(auj)) return 'demain'
+  return `dans ${Math.ceil(heures / 24)} j`
 }
 
 export default function MonPlanning() {
   const { profil } = useAuth()
-  const [resume, setResume] = useState<Resume | null>(null)
+  const [maintenant] = useState(() => Date.now())
+  const aujourdhui = jourLocal(new Date(maintenant))
+  const [lundi, setLundi] = useState(() => debutSemaine(new Date()))
+  const [semaine, setSemaine] = useState<{ lundi: string; horaires: Horaire[]; conges: Conge[] } | null>(null)
+  const [prochain, setProchain] = useState<Horaire | null | undefined>(undefined)
+  const [conge, setConge] = useState<Conge | null | undefined>(undefined)
+  const [presents, setPresents] = useState<Present[] | 'repos' | null | undefined>(undefined)
   const [erreur, setErreur] = useState<string | null>(null)
   // Date des données gardées quand on les affiche faute de réseau.
   const [garde, setGarde] = useState<number | null>(null)
-  // Jour ouvert dans la fenêtre de détail (clic sur un jour ou un horaire).
-  const [detail, setDetail] = useState<{ jour: string; horaires: Horaire[]; conges: Conge[] } | null>(null)
-
-  /** Ouvre le détail d'un jour avec les horaires et congés déjà affichés dans le calendrier. */
-  function ouvrirJour(jour: string) {
-    const evenements = calendrier.current?.getApi().getEvents() ?? []
-    setDetail({
-      jour,
-      horaires: evenements
-        .map((e) => e.extendedProps.horaire as Horaire | undefined)
-        .filter((h): h is Horaire => !!h && jourLocal(new Date(h.debut)) === jour)
-        .sort((a, b) => a.debut.localeCompare(b.debut)),
-      conges: evenements
-        .map((e) => e.extendedProps.conge as Conge | undefined)
-        .filter((c): c is Conge => !!c && c.debut <= jour && c.fin >= jour),
-    })
-  }
-  const calendrier = useRef<FullCalendar>(null)
+  const [detail, setDetail] = useState<string | null>(null)
   const [equipe, setEquipe] = useState(false)
 
-  const chargerEvenements = useCallback(
-    async (info: EventSourceFuncArg): Promise<EventInput[]> => {
-      // Pas de réseau : on montre ce qui a été gardé sur l'appareil.
-      const depuisCopie = () => {
-        const copie = relire<PlanningGarde>(cleGarde(profil!.id))
-        if (!copie) {
-          setErreur('Impossible de charger le planning. Réessayez.')
-          return []
-        }
-        setErreur(null)
-        setGarde(copie.quand)
-        return evenements(
-          copie.valeur.horaires.filter((h) => chevauche(h, info.start, info.end)),
-          copie.valeur.conges.filter((c) => congeDans(c, jourLocal(info.start), jourLocal(info.end))),
-        )
-      }
-      if (!navigator.onLine) return depuisCopie()
-      const [horaires, conges, arretsLus] = await Promise.all([
-        supabase
-          .from('shifts')
-          .select(CHAMPS_HORAIRE)
-          .eq('employe_id', profil!.id)
-          .lt('debut', info.endStr)
-          .gt('fin', info.startStr)
-          .order('debut'),
-        supabase
-          .from('conges')
-          .select(CHAMPS_CONGE)
-          .eq('employe_id', profil!.id)
-          .neq('statut', 'refuse')
-          .lte('debut', jourLocal(info.end))
-          .gte('fin', jourLocal(info.start)),
-        arrets(profil!.id, jourLocal(info.start), jourLocal(info.end)),
-      ])
-      if (horaires.error || conges.error) return depuisCopie()
-      setErreur(null)
-      setGarde(null)
-      const tous = [...((conges.data ?? []) as Conge[]), ...arretsEnConges(arretsLus)]
-      mettreDeCote(profil!.id, horaires.data as Horaire[], tous, info.start, info.end)
-      return evenements(horaires.data as Horaire[], tous)
-    },
-    [profil],
-  )
-
-  // Résumé de la semaine, et les semaines à venir mises de côté pour les consulter sans réseau.
+  // La semaine affichée.
   useEffect(() => {
     if (!profil) return
-    const copie = () => {
-      const c = relire<PlanningGarde>(cleGarde(profil.id))
-      if (c) setResume(calculerResume(c.valeur.horaires))
+    let annule = false
+    const fin = plus(lundi, 7)
+    void lirePeriode(profil.id, lundi, fin).then((r) => {
+      if (annule) return
+      if (!r) return setErreur('Impossible de charger le planning. Réessayez.')
+      setErreur(null)
+      setGarde(r.quand)
+      setSemaine({ lundi: jourLocal(lundi), horaires: r.horaires, conges: r.conges })
+    })
+    return () => {
+      annule = true
     }
-    if (!navigator.onLine) return copie()
-    const de = debutSemaine(new Date())
-    de.setDate(de.getDate() - 7)
-    const a = new Date(de)
-    a.setDate(a.getDate() + 7 * 8)
+  }, [profil, lundi])
 
-    void Promise.all([
-      supabase
-        .from('shifts')
-        .select(CHAMPS_HORAIRE)
-        .eq('employe_id', profil.id)
-        .lt('debut', a.toISOString())
-        .gt('fin', de.toISOString())
-        .order('debut'),
-      supabase
-        .from('conges')
-        .select(CHAMPS_CONGE)
-        .eq('employe_id', profil.id)
-        .neq('statut', 'refuse')
-        .lte('debut', jourLocal(a))
-        .gte('fin', jourLocal(de)),
-      arrets(profil.id, jourLocal(de), jourLocal(a)),
-    ]).then(([horaires, conges, arretsLus]) => {
-      if (horaires.error || conges.error) return copie()
-      mettreDeCote(
-        profil.id,
-        horaires.data as Horaire[],
-        [...((conges.data ?? []) as Conge[]), ...arretsEnConges(arretsLus)],
-        de,
-        a,
+  // Prochain service, et les semaines à venir mises de côté pour les consulter sans réseau.
+  useEffect(() => {
+    if (!profil) return
+    const de = plus(debutSemaine(new Date()), -7)
+    void lirePeriode(profil.id, de, plus(de, 7 * 8)).then((r) => {
+      if (!r) return setProchain(null)
+      const now = Date.now()
+      setProchain(
+        [...r.horaires].sort((x, y) => x.debut.localeCompare(y.debut)).find((h) => new Date(h.fin).getTime() > now) ??
+          null,
       )
-      setResume(calculerResume(horaires.data as Horaire[]))
     })
   }, [profil])
 
-  return (
-    <Gabarit titre="Mon planning">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <div className="order-2 min-w-0 flex-1 lg:order-1">
-          {erreur && (
-            <p role="alert" className="mb-3 rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
-              {erreur}
-            </p>
-          )}
-          <BandeauNotifications />
-          {garde && (
-            <p role="status" className="mb-3 rounded-lg bg-attention-doux px-3 py-2 text-sm text-attention-texte">
-              Hors connexion : planning enregistré sur ce téléphone le {texteQuand(garde)}.
-            </p>
-          )}
-          <Calendrier
-            ref={calendrier}
-            events={chargerEvenements}
-            dateClick={(info) => info.view.type === 'dayGridMonth' && ouvrirJour(jourLocal(info.date))}
-            eventClick={(info) => {
-              info.jsEvent.preventDefault()
-              const c = info.event.extendedProps.conge as Conge | undefined
-              const h = info.event.extendedProps.horaire as Horaire | undefined
-              if (h) ouvrirJour(jourLocal(new Date(h.debut)))
-              else if (c) ouvrirJour(info.view.type === 'dayGridMonth' ? jourLocal(info.event.start!) : c.debut)
-            }}
-          />
-        </div>
+  // Prochain congé (en attente ou accepté).
+  useEffect(() => {
+    if (!profil || !navigator.onLine) return
+    void supabase
+      .from('conges')
+      .select(CHAMPS_CONGE)
+      .eq('employe_id', profil.id)
+      .neq('statut', 'refuse')
+      .gte('fin', jourLocal(new Date()))
+      .order('debut')
+      .limit(1)
+      .then(({ data, error }) => setConge(error ? null : (((data ?? []) as Conge[])[0] ?? null)))
+  }, [profil])
 
-        <aside className="order-1 flex flex-col gap-3 lg:order-2 lg:w-80">
+  // Qui de mon équipe travaille aujourd'hui (seulement si je travaille aujourd'hui).
+  useEffect(() => {
+    if (!profil?.equipe_id || !navigator.onLine) return
+    let annule = false
+    void (async () => {
+      const debut = new Date(`${jourLocal(new Date())}T00:00`)
+      const { count, error } = await supabase
+        .from('shifts')
+        .select('id', { count: 'exact', head: true })
+        .eq('employe_id', profil.id)
+        .gte('debut', debut.toISOString())
+        .lt('debut', plus(debut, 1).toISOString())
+      if (annule) return
+      if (error) return setPresents(null)
+      if (!count) return setPresents('repos')
+      const r = await supabase.rpc('equipe_du_jour', { p_jour: jourLocal(new Date()) })
+      if (annule) return
+      const liste = (r.data ?? []) as Present[]
+      setPresents(r.error ? null : liste.filter((p, i) => liste.findIndex((x) => x.employe_id === p.employe_id) === i))
+    })()
+    return () => {
+      annule = true
+    }
+  }, [profil])
+
+  const jours = Array.from({ length: 7 }, (_, i) => {
+    const jour = jourLocal(plus(lundi, i))
+    const horaires =
+      semaine?.lundi === jourLocal(lundi) ? semaine.horaires.filter((h) => jourLocal(new Date(h.debut)) === jour) : []
+    const conges =
+      semaine?.lundi === jourLocal(lundi) ? semaine.conges.filter((c) => c.debut <= jour && c.fin >= jour) : []
+    return { jour, horaires, conges }
+  })
+  const totalHeures = jours.reduce(
+    (t, j) => t + j.horaires.reduce((s, h) => s + dureeHeures(new Date(h.debut), new Date(h.fin), h.pause_minutes), 0),
+    0,
+  )
+  const nbServices = jours.reduce((t, j) => t + j.horaires.length, 0)
+  const ecart = Math.round((lundi.getTime() - debutSemaine(new Date(maintenant)).getTime()) / (7 * 86400000))
+  const titreSemaine =
+    ecart === 0
+      ? 'Cette semaine'
+      : ecart === 1
+        ? 'Semaine prochaine'
+        : ecart === -1
+          ? 'Semaine dernière'
+          : `Semaine du ${fmtDateCourte.format(lundi)}`
+  const ouvert = detail ? jours.find((j) => j.jour === detail) : null
+  const carte = 'rounded-3xl border border-ligne bg-carte'
+
+  return (
+    <Gabarit
+      titre={`Bonjour ${profil?.prenom ?? ''}`}
+      surtitre={fmtAujourdhui.format(maintenant).replace(/^./, (c) => c.toUpperCase())}
+    >
+      {erreur && (
+        <p role="alert" className="mb-3 rounded-xl bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
+          {erreur}
+        </p>
+      )}
+      {garde && (
+        <p role="status" className="mb-3 rounded-xl bg-attention-doux px-3 py-2 text-sm text-attention-texte">
+          Hors connexion : planning enregistré sur ce téléphone le {texteQuand(garde)}.
+        </p>
+      )}
+
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
+        <div className="flex flex-col gap-3 lg:gap-4">
+          {/* Prochain service */}
           <section
             aria-label="Prochain service"
             className="flex flex-col gap-3.5 rounded-[28px] bg-marque p-5 text-sur-marque"
           >
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold tracking-wide uppercase opacity-85">Prochain service</span>
-              {resume?.prochain && (
+              {prochain && (
                 <span className="ml-auto rounded-full bg-black/15 px-2.5 py-1 text-xs font-semibold">
-                  {bientot(resume.prochain)}
+                  {bientot(prochain, maintenant)}
                 </span>
               )}
             </div>
-            {resume?.prochain ? (
+            {prochain ? (
               <>
                 <div className="flex items-baseline gap-2.5">
                   <span className="titre text-5xl leading-none font-extrabold tracking-tight">
-                    {heureLocale(new Date(resume.prochain.debut))}
+                    {heureLocale(new Date(prochain.debut))}
                   </span>
-                  <span className="text-lg opacity-85">→ {heureLocale(new Date(resume.prochain.fin))}</span>
+                  <span className="text-lg opacity-85">→ {heureLocale(new Date(prochain.fin))}</span>
                 </div>
                 <div className="text-sm opacity-90 first-letter:uppercase">
                   {[
-                    formatJour.format(new Date(resume.prochain.debut)),
-                    textePause(resume.prochain),
-                    resume.prochain.note,
+                    jourLocal(new Date(prochain.debut)) === aujourdhui
+                      ? "Aujourd'hui"
+                      : formatJour.format(new Date(prochain.debut)),
+                    textePause(prochain),
+                    prochain.note,
                   ]
                     .filter(Boolean)
                     .join(' · ')}
                 </div>
               </>
             ) : (
-              <div className="titre text-2xl font-bold">{resume ? 'Aucun service prévu' : '…'}</div>
+              <div className="titre text-2xl font-bold">{prochain === null ? 'Aucun service prévu' : '…'}</div>
             )}
             <button
               type="button"
@@ -314,64 +298,220 @@ export default function MonPlanning() {
             </button>
           </section>
 
-          <section
-            aria-label="Cette semaine"
-            className="flex flex-col gap-3 rounded-3xl border border-ligne bg-carte p-4"
-          >
-            <div className="flex items-baseline gap-2">
-              <h2 className="mr-auto text-[17px] font-bold">Cette semaine</h2>
+          {/* Semaine */}
+          <section aria-label={titreSemaine} className={`${carte} flex flex-col gap-3 p-4`}>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Semaine précédente"
+                onClick={() => setLundi((l) => plus(l, -7))}
+                className="flex size-9 items-center justify-center rounded-xl text-gris hover:bg-doux"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path d="m15 6-6 6 6 6" />
+                </svg>
+              </button>
+              <h2 className="text-[17px] font-bold">{titreSemaine}</h2>
+              <button
+                type="button"
+                aria-label="Semaine suivante"
+                onClick={() => setLundi((l) => plus(l, 7))}
+                className="mr-auto flex size-9 items-center justify-center rounded-xl text-gris hover:bg-doux"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </button>
               <span className="text-[13px] text-gris">
-                {resume
-                  ? `${formatHeures(resume.heures)} · ${resume.services} service${resume.services > 1 ? 's' : ''}`
-                  : '…'}
+                {semaine ? `${formatHeures(totalHeures)} · ${nbServices} service${nbServices > 1 ? 's' : ''}` : '…'}
               </span>
             </div>
-            <div className="grid grid-cols-7 gap-1.5">
-              {(resume?.jours ?? []).map((j, i) => {
-                const auj = j.jour === resume?.aujourdhui
+            <ul className="grid grid-cols-7 gap-1.5">
+              {jours.map((j, i) => {
+                const auj = j.jour === aujourdhui
                 const premier = j.horaires[0]
+                const c = j.conges[0]
                 const heures = j.horaires.reduce(
                   (t, h) => t + dureeHeures(new Date(h.debut), new Date(h.fin), h.pause_minutes),
                   0,
                 )
+                const etiquette = premier
+                  ? `${formatHeures(heures)} de travail, à partir de ${heureLocale(new Date(premier.debut))}`
+                  : c
+                    ? estArret(c)
+                      ? 'arrêt maladie'
+                      : c.statut === 'accepte'
+                        ? 'congé'
+                        : 'congé demandé'
+                    : 'repos'
                 return (
-                  <button
-                    key={j.jour}
-                    type="button"
-                    onClick={() => ouvrirJour(j.jour)}
-                    aria-label={`${formatJour.format(new Date(`${j.jour}T12:00`))} : ${
-                      premier ? `${formatHeures(heures)} de travail` : 'repos'
-                    }`}
-                    className={`flex flex-col items-center gap-1.5 text-[11px] ${auj ? 'font-bold text-encre' : 'text-gris'}`}
-                  >
-                    {LETTRES[i]}
-                    <span
-                      className={`flex h-[52px] w-full flex-col items-center justify-center rounded-xl text-xs font-bold ${
-                        auj && premier
-                          ? 'bg-marque text-sur-marque'
-                          : premier
-                            ? 'bg-marque-doux text-marque-texte'
-                            : 'bg-doux text-[10px] font-medium text-gris'
-                      } ${auj ? 'ring-2 ring-marque ring-offset-2 ring-offset-carte' : ''}`}
+                  <li key={j.jour}>
+                    <button
+                      type="button"
+                      onClick={() => setDetail(j.jour)}
+                      aria-label={`${formatJour.format(new Date(`${j.jour}T12:00`))} : ${etiquette}`}
+                      className={`flex w-full flex-col items-center gap-1.5 text-[11px] ${auj ? 'font-bold text-encre' : 'text-gris'}`}
                     >
-                      {premier ? (
-                        <>
-                          {heureLocale(new Date(premier.debut)).replace(':00', 'h').replace(':', 'h').replace(/^0/, '')}
-                          <span className="text-[10px] font-medium">{formatHeures(heures)}</span>
-                        </>
-                      ) : (
-                        'repos'
-                      )}
-                    </span>
-                  </button>
+                      {LETTRES[i]}
+                      <span
+                        className={`flex h-[52px] w-full flex-col items-center justify-center rounded-xl text-xs font-bold ${
+                          premier
+                            ? auj
+                              ? 'bg-marque text-sur-marque'
+                              : 'bg-marque-doux text-marque-texte'
+                            : c
+                              ? 'bg-info-doux text-[10px] text-info-texte'
+                              : 'bg-doux text-[10px] font-medium text-gris'
+                        }`}
+                      >
+                        {premier ? (
+                          <>
+                            {heureCourte(premier.debut)}
+                            <span className="text-[10px] font-medium">{formatHeures(heures)}</span>
+                          </>
+                        ) : c ? (
+                          estArret(c) ? (
+                            'maladie'
+                          ) : (
+                            'congé'
+                          )
+                        ) : (
+                          'repos'
+                        )}
+                      </span>
+                    </button>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
+            {jours.some((j) => j.horaires.length) && (
+              <ul
+                aria-label="Services de la semaine"
+                className="flex flex-col divide-y divide-ligne border-t border-ligne"
+              >
+                {jours
+                  .flatMap((j) => j.horaires)
+                  .map((h) => (
+                    <li key={h.id}>
+                      <button
+                        type="button"
+                        onClick={() => setDetail(jourLocal(new Date(h.debut)))}
+                        className="flex w-full items-center gap-3 py-2.5 text-left text-sm"
+                      >
+                        <span className="w-24 shrink-0 font-semibold first-letter:uppercase">
+                          {new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' }).format(
+                            new Date(h.debut),
+                          )}
+                        </span>
+                        <span className="font-bold">
+                          {heureLocale(new Date(h.debut))} – {heureLocale(new Date(h.fin))}
+                        </span>
+                        <span className="ml-auto truncate text-[13px] text-gris">{h.note ?? ''}</span>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            )}
           </section>
-          <CarteChecklists />
-        </aside>
+        </div>
+
+        <div className="flex flex-col gap-3 lg:gap-4">
+          <div className="grid grid-cols-2 gap-3">
+            {/* Équipe du jour */}
+            <button
+              type="button"
+              onClick={() => setEquipe(true)}
+              aria-label="Équipe du jour"
+              className={`${carte} flex flex-col gap-2.5 p-4 text-left hover:bg-doux`}
+            >
+              <span className="text-[13px] text-gris">Équipe du jour</span>
+              {Array.isArray(presents) && presents.length > 0 && (
+                <span className="flex">
+                  {presents.slice(0, 4).map((p, i) => {
+                    const coul = couleurDe(i)
+                    return (
+                      <span
+                        key={p.employe_id}
+                        className={`flex size-[34px] items-center justify-center rounded-full border-2 border-carte text-xs font-bold ${i ? '-ml-2.5' : ''}`}
+                        style={{ background: coul.fond, color: coul.texte }}
+                      >
+                        {initiales(p.prenom, p.nom)}
+                      </span>
+                    )
+                  })}
+                </span>
+              )}
+              <span className="titre text-lg font-bold">
+                {!profil?.equipe_id
+                  ? 'Aucune équipe'
+                  : presents === 'repos'
+                    ? 'Repos aujourd’hui'
+                    : Array.isArray(presents)
+                      ? `${presents.length} personne${presents.length > 1 ? 's' : ''}`
+                      : '…'}
+              </span>
+            </button>
+            <CarteChecklists />
+          </div>
+
+          {/* Congé */}
+          <Link to="/mes-conges" className={`${carte} flex items-center gap-3 px-4 py-3.5 hover:bg-doux`}>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-attention-doux text-attention-texte">
+              <IconeSoleil width={20} height={20} />
+            </span>
+            <span className="mr-auto min-w-0">
+              <span className="block text-sm font-semibold">
+                {conge ? `Congé ${periode(conge.debut, conge.fin)}` : 'Aucun congé prévu'}
+              </span>
+              <span className="block text-xs text-gris">
+                {conge ? (conge.statut === 'accepte' ? 'Accepté' : 'En attente de réponse') : 'Demander un congé'}
+              </span>
+            </span>
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="text-gris-clair"
+            >
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </Link>
+
+          <BandeauNotifications />
+        </div>
       </div>
-      {detail && <FenetreJour {...detail} onFermer={() => setDetail(null)} />}
+
+      {ouvert && (
+        <FenetreJour
+          jour={ouvert.jour}
+          horaires={ouvert.horaires}
+          conges={ouvert.conges}
+          onFermer={() => setDetail(null)}
+        />
+      )}
       {equipe && <FenetreEquipeDuJour onFermer={() => setEquipe(false)} />}
     </Gabarit>
   )

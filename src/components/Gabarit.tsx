@@ -60,10 +60,13 @@ function Logo() {
 
 export default function Gabarit({
   titre,
+  surtitre,
   actions,
   children,
 }: {
   titre: string
+  /** Petite ligne au-dessus du titre (ex. la date du jour). */
+  surtitre?: ReactNode
   actions?: ReactNode
   children: ReactNode
 }) {
@@ -161,7 +164,10 @@ export default function Gabarit({
             <span className="md:hidden">
               <Logo />
             </span>
-            <h1 className="mr-auto text-[24px] leading-tight font-bold md:text-[30px]">{titre}</h1>
+            <div className="mr-auto min-w-0">
+              {surtitre && <div className="text-[13px] text-gris md:text-sm">{surtitre}</div>}
+              <h1 className="text-[24px] leading-tight font-bold md:text-[30px]">{titre}</h1>
+            </div>
             {/* Téléphone : la cloche reste à côté du titre, les boutons passent en dessous. */}
             <span className="flex items-center gap-2 md:order-last">
               <span className="md:hidden">

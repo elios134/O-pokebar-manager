@@ -42,7 +42,7 @@ const db = creerBase()
 {
   const { ctx, page } = await ouvrir(db, BUREAU)
   await connecter(page, 'lea@x.fr'); await page.waitForURL('**/mon-planning')
-  await page.locator('.fc-event').first().waitFor()
+  await page.getByRole('region', { name: 'Prochain service' }).waitFor()
   verif('ordinateur : pas de bouton Installer dans l’en-tête', (await page.locator('header').getByRole('button', { name: 'Installer' }).count()) === 0)
 }
 
@@ -156,13 +156,14 @@ const db = creerBase()
   const c = page.locator('main li', { hasText: 'Noël' }); await c.waitFor()
   verif('employé : congé « Accepté » + réponse visible', (await c.innerText()).includes('Accepté') && (await c.innerText()).includes('Bonnes fêtes'))
   await page.locator('header nav').getByRole('link', { name: 'Planning', exact: true }).click()
-  await page.locator('.fc-event').first().waitFor()
-  await page.getByRole('button', { name: 'Mois' }).click()
-  // aller jusqu'à décembre
-  for (let i = 0; i < 4 && !(await page.locator('.fc-toolbar-title').innerText()).toLowerCase().includes('décembre'); i++) {
-    await page.locator('.fc-next-button').click(); await page.waitForTimeout(300)
+  verif('employé : carte « Congé … Accepté » sur le planning', await page.getByRole('link', { name: /Congé du 21 au 24 déc\..*Accepté/s }).waitFor({ timeout: 5000 }).then(() => true, () => false))
+  // aller jusqu'à la semaine du congé (21 décembre 2026)
+  const jourConge = page.getByRole('button', { name: /21 décembre : congé$/ })
+  const sens = new Date() < new Date('2026-12-21T00:00') ? 'Semaine suivante' : 'Semaine précédente'
+  for (let i = 0; i < 60 && !(await jourConge.count()); i++) {
+    await page.getByRole('button', { name: sens }).click(); await page.waitForTimeout(200)
   }
-  verif('employé : congé visible dans le calendrier de décembre', (await page.locator('.fc-event.conge').count()) > 0)
+  verif('employé : congé visible dans la semaine du 21 décembre', (await jourConge.count()) === 1)
   await page.screenshot({ path: `${CAP}/web-conge-calendrier.png` })
   await ctx.close()
 }

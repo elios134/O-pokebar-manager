@@ -6,7 +6,9 @@ import { supabase } from '../../lib/supabase'
 
 /** Carte « Checklists du jour » sur le planning : avancement de chaque liste, lien vers la page. */
 export default function CarteChecklists() {
-  const [resume, setResume] = useState<{ nom: string; faites: number; total: number }[] | null>(null)
+  const [resume, setResume] = useState<{ nom: string; faites: number; total: number }[] | null>(() =>
+    navigator.onLine ? null : [],
+  )
 
   useEffect(() => {
     if (!navigator.onLine) return
@@ -31,23 +33,26 @@ export default function CarteChecklists() {
     })
   }, [])
 
-  if (!resume?.length) return null
+  // La première liste pas encore finie (sinon la dernière) : nom, barre d'avancement, nombre de tâches.
+  const liste = resume?.find((x) => x.faites < x.total) ?? resume?.[resume.length - 1]
   return (
     <Link
       to="/taches"
-      className="col-span-2 block rounded-2xl border border-ligne bg-carte p-4 text-encre hover:bg-fond lg:col-span-1"
+      aria-label={liste ? `Checklists du jour : ${liste.nom} ${liste.faites}/${liste.total}` : 'Checklists du jour'}
+      className="flex flex-col gap-2.5 rounded-3xl border border-ligne bg-carte p-4 text-encre hover:bg-doux"
     >
-      <div className="text-[13px] font-semibold text-gris">Checklists du jour</div>
-      <ul className="mt-1 flex flex-col gap-0.5">
-        {resume.map((x) => (
-          <li key={x.nom} className="flex gap-2 text-sm">
-            <span className="mr-auto font-bold">{x.nom}</span>
-            <span className={x.faites === x.total ? 'font-bold text-ok-texte' : 'text-gris'}>
-              {x.faites === x.total ? 'Fait ✓' : `${x.faites}/${x.total}`}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <span className="truncate text-[13px] text-gris">{liste ? liste.nom : 'Checklists'}</span>
+      {liste && (
+        <span className="block h-2 overflow-hidden rounded-full bg-doux">
+          <span
+            className="block h-full rounded-full bg-ok"
+            style={{ width: `${Math.round((liste.faites / liste.total) * 100)}%` }}
+          />
+        </span>
+      )}
+      <span className="titre text-lg font-bold">
+        {!resume ? '…' : liste ? `${liste.faites} / ${liste.total} tâches` : 'Rien aujourd’hui'}
+      </span>
     </Link>
   )
 }

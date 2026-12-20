@@ -8,24 +8,25 @@ const db = creerBase()
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'allow' })
 const page = await ctx.newPage(); await brancher(page, db); page.on('dialog', (d) => d.accept())
 
+const services = page.getByRole('list', { name: 'Services de la semaine' }).getByRole('listitem')
 await page.goto(B + '/connexion')
 await page.getByLabel('Email').fill('lea@x.fr'); await page.getByLabel('Mot de passe', { exact: true }).fill('secret')
 await page.getByRole('button', { name: 'Se connecter' }).click(); await page.waitForURL('**/mon-planning')
-await page.locator('.fc-event').first().waitFor()
+await services.first().waitFor()
 await page.evaluate(() => navigator.serviceWorker.ready)
-await page.reload(); await page.locator('.fc-event').first().waitFor()
+await page.reload(); await services.first().waitFor()
 verif('pas de message de mise à jour au départ', (await page.getByText('Une nouvelle version est disponible.').count()) === 0)
 verif('planning gardé sur l’appareil', await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('opk:planning:'))))
 
 // Sans réseau
 await ctx.setOffline(true); db.horsLigne = true
 await page.reload()
-await page.locator('.fc-event').first().waitFor({ timeout: 8000 }).catch(() => {})
+await services.first().waitFor({ timeout: 8000 }).catch(() => {})
 verif('hors connexion : l’app s’ouvre et reste connectée', page.url().includes('/mon-planning'))
 verif('hors connexion : bandeau « Pas de connexion internet »', (await page.getByText('Pas de connexion internet.').count()) === 1)
-verif('hors connexion : les 2 horaires de la semaine affichés', (await page.locator('.fc-event').count()) === 2)
+verif('hors connexion : les 2 horaires de la semaine affichés', (await services.count()) === 2)
 verif('hors connexion : date du planning enregistré indiquée', (await page.getByText(/Hors connexion : planning enregistré sur ce téléphone le/).count()) === 1)
-verif('hors connexion : heures de la semaine calculées', !(await page.locator('aside').innerText()).includes('…'))
+verif('hors connexion : heures de la semaine calculées', !(await page.getByRole('region', { name: 'Cette semaine' }).innerText()).includes('…'))
 await page.screenshot({ path: `${CAP}/hors-ligne.png` })
 
 // Session expirée pendant qu'on est hors connexion : on montre quand même le planning gardé
@@ -34,8 +35,8 @@ await page.evaluate(() => {
   const s = JSON.parse(localStorage.getItem(k)); s.expires_at = Math.floor(Date.now() / 1000) - 60; localStorage.setItem(k, JSON.stringify(s))
 })
 await page.reload()
-await page.locator('.fc-event').first().waitFor({ timeout: 8000 }).catch(() => {})
-verif('session expirée hors connexion : planning toujours visible', page.url().includes('/mon-planning') && (await page.locator('.fc-event').count()) === 2)
+await services.first().waitFor({ timeout: 8000 }).catch(() => {})
+verif('session expirée hors connexion : planning toujours visible', page.url().includes('/mon-planning') && (await services.count()) === 2)
 
 // Retour du réseau
 await ctx.setOffline(false); db.horsLigne = false
