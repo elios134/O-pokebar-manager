@@ -88,7 +88,7 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
   verif('agenda : lien d’abonnement webcal avec le jeton', /^webcal:\/\/faux-supabase\.test\/functions\/v1\/agenda\?jeton=[0-9a-f]{64}$/.test(lien1) && lien1.endsWith(db.agenda_liens.L))
   await f.getByRole('tab', { name: 'Android / Samsung' }).click()
   const google = await f.getByRole('link', { name: 'Ajouter via Google Agenda' }).getAttribute('href')
-  verif('agenda : lien Google Agenda', google === `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(lien1)}`)
+  verif('agenda : lien Google Agenda (https direct)', google === `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(lien1.replace('webcal:', 'http:'))}`)
   verif('agenda : ICSx⁵ et fichier à télécharger', (await f.getByRole('link', { name: 'Ouvrir dans ICSx⁵' }).getAttribute('href')) === lien1
     && (await f.getByRole('link', { name: /télécharger le fichier/ }).getAttribute('href')) === lien1.replace('webcal:', 'http:') + '&telecharger=1')
   await f.getByRole('tab', { name: 'iPhone / iPad' }).click()

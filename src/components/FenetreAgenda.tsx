@@ -33,7 +33,8 @@ export default function FenetreAgenda({ onFermer }: { onFermer: () => void }) {
 
   const https = jeton ? lienHttps(jeton) : ''
   const webcal = https.replace(/^https?:/, 'webcal:')
-  const google = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`
+  // Google reçoit le lien https direct (avec webcal://, il passe par http:// puis une redirection).
+  const google = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(https)}`
   const gros = 'flex h-14 items-center justify-center gap-2 rounded-[18px] px-4 text-[15px] font-bold'
 
   async function copier() {
