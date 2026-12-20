@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { CHAMPS_CHECKLIST, CHAMPS_TACHE, NOMS_JOURS, type Checklist, type Tache } from '../../lib/checklists'
 import { supabase } from '../../lib/supabase'
-import { champ } from '../Fenetre'
 import Message, { type TypeMessage } from '../Message'
 
 const puce = (actif: boolean) =>
-  `h-10 rounded-full px-4 text-sm ${actif ? 'bg-encre font-bold text-fond' : 'border border-ligne-forte bg-carte font-semibold'}`
+  `h-[38px] rounded-full px-3.5 text-[13px] font-semibold ${actif ? 'bg-marque text-sur-marque' : 'border border-ligne bg-carte text-encre'}`
+const saisie = 'h-11 min-w-0 flex-1 rounded-[14px] border border-ligne bg-fond! px-3'
+const bouton =
+  'h-11 rounded-[14px] bg-marque px-3.5 font-semibold text-sur-marque hover:bg-marque-fonce disabled:opacity-50'
 
 /** Admin : créer les listes, choisir les jours, réserver une liste à la cuisine, ajouter / retirer des tâches. */
 export default function GestionChecklists() {
@@ -94,9 +96,9 @@ export default function GestionChecklists() {
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:max-w-2xl">
+    <div className="flex flex-col gap-4 rounded-3xl border border-ligne bg-carte p-[18px] sm:max-w-[420px]">
       <Message message={message} />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 empty:hidden">
         {(listes ?? []).map((l) => (
           <button
             key={l.id}
@@ -117,28 +119,21 @@ export default function GestionChecklists() {
           placeholder="Nouvelle liste (ex. : Ouverture)"
           value={nouvelle}
           onChange={(e) => setNouvelle(e.target.value)}
-          className={`${champ} flex-1`}
+          className={saisie}
         />
-        <button
-          type="submit"
-          disabled={!nouvelle.trim()}
-          className="h-12 rounded-xl bg-marque px-4 font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
-        >
+        <button type="submit" disabled={!nouvelle.trim()} className={bouton}>
           Créer
         </button>
       </form>
 
       {actuelle && (
-        <section
-          aria-label={`Liste ${actuelle.nom}`}
-          className="flex flex-col gap-3 rounded-2xl border border-ligne bg-carte p-4"
-        >
+        <section aria-label={`Liste ${actuelle.nom}`} className="flex flex-col gap-3.5 border-t border-ligne pt-4">
           <div className="flex items-center gap-2">
-            <h2 className="mr-auto text-lg font-extrabold">{actuelle.nom}</h2>
+            <h2 className="mr-auto text-lg font-bold">{actuelle.nom}</h2>
             <button
               type="button"
               onClick={() => void supprimerListe()}
-              className="h-9 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
+              className="h-9 rounded-xl px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
             >
               Supprimer la liste
             </button>
@@ -153,7 +148,7 @@ export default function GestionChecklists() {
             Réservée à la cuisine
           </label>
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold">Jours où la liste est à faire</legend>
+            <legend className="mb-2 text-[13px] font-semibold text-gris">À faire les</legend>
             <div className="flex flex-wrap gap-1.5">
               {NOMS_JOURS.map((nom, i) => (
                 <button
@@ -161,14 +156,14 @@ export default function GestionChecklists() {
                   type="button"
                   aria-pressed={actuelle.jours.includes(i + 1)}
                   onClick={() => basculerJour(i + 1)}
-                  className={`h-10 w-12 rounded-lg text-sm ${actuelle.jours.includes(i + 1) ? 'bg-marque font-bold text-sur-marque' : 'border border-ligne-forte bg-carte font-semibold text-gris'}`}
+                  className={`h-10 w-11 rounded-xl text-[13px] font-semibold ${actuelle.jours.includes(i + 1) ? 'bg-marque-doux text-marque-texte' : 'border border-ligne bg-carte text-gris'}`}
                 >
                   {nom}
                 </button>
               ))}
             </div>
           </fieldset>
-          <ol className="flex list-decimal flex-col gap-1 pl-6 text-[15px]">
+          <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
             {sesTaches.map((t) => (
               <li key={t.id}>
                 <div className="flex items-center gap-2">
@@ -177,7 +172,7 @@ export default function GestionChecklists() {
                     type="button"
                     onClick={() => void retirerTache(t)}
                     aria-label={`Retirer la tâche ${t.texte}`}
-                    className="h-9 rounded-lg px-2 text-sm font-semibold text-alerte-texte hover:bg-alerte-doux"
+                    className="h-8 rounded-lg px-2 text-xs font-semibold text-gris hover:bg-alerte-doux hover:text-alerte-texte"
                   >
                     Retirer
                   </button>
@@ -190,16 +185,12 @@ export default function GestionChecklists() {
             <input
               aria-label="Nouvelle tâche"
               maxLength={120}
-              placeholder="Nouvelle tâche… (ex. : couper le gaz)"
+              placeholder="Nouvelle tâche…"
               value={tache}
               onChange={(e) => setTache(e.target.value)}
-              className={`${champ} flex-1`}
+              className={saisie}
             />
-            <button
-              type="submit"
-              disabled={!tache.trim()}
-              className="h-12 rounded-xl bg-marque px-4 font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
-            >
+            <button type="submit" disabled={!tache.trim()} className={bouton}>
               Ajouter
             </button>
           </form>

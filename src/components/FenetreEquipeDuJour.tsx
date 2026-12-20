@@ -68,14 +68,18 @@ export default function FenetreEquipeDuJour({ onFermer }: { onFermer: () => void
   const ordre = Array.isArray(presents) ? [...new Set(presents.map((p) => p.employe_id))] : []
 
   return (
-    <Fenetre titre={equipe ? `Équipe ${equipe}` : 'Mon équipe'} onFermer={onFermer}>
+    <Fenetre
+      titre={equipe ? `Équipe ${equipe}` : 'Mon équipe'}
+      sousTitre={fmtJour.format(dateDuJour(jour)).replace(/^./, (x) => x.toUpperCase())}
+      onFermer={onFermer}
+    >
       {!profil?.equipe_id ? (
         <p className="rounded-lg bg-fond px-3 py-3 text-sm text-gris">
           Vous n'êtes dans aucune équipe pour l'instant. Demandez à votre responsable de vous en attribuer une.
         </p>
       ) : (
         <>
-          <div role="tablist" aria-label="Jour" className="mb-2 flex gap-1 rounded-xl bg-ligne p-1">
+          <div role="tablist" aria-label="Jour" className="mb-3.5 grid grid-cols-2 gap-1 rounded-2xl bg-doux p-1">
             {[
               { id: aujourdhui, texte: "Aujourd'hui" },
               { id: demain, texte: 'Demain' },
@@ -86,13 +90,12 @@ export default function FenetreEquipeDuJour({ onFermer }: { onFermer: () => void
                 role="tab"
                 aria-selected={jour === o.id}
                 onClick={() => setJour(o.id)}
-                className={`h-10 flex-1 rounded-lg text-sm ${jour === o.id ? 'bg-carte font-bold shadow-sm' : 'font-semibold text-gris'}`}
+                className={`h-10 rounded-xl text-sm ${jour === o.id ? 'bg-carte font-semibold shadow-sm' : 'font-medium text-gris'}`}
               >
                 {o.texte}
               </button>
             ))}
           </div>
-          <p className="mb-4 text-center text-sm text-gris first-letter:uppercase">{fmtJour.format(dateDuJour(jour))}</p>
 
           {!enLigne ? (
             <p className="rounded-lg bg-attention-doux px-3 py-3 text-sm text-attention-texte">
@@ -102,8 +105,8 @@ export default function FenetreEquipeDuJour({ onFermer }: { onFermer: () => void
             <p className="text-gris">Chargement…</p>
           ) : presents === 'repos' ? (
             <p className="rounded-2xl border border-dashed border-ligne-forte p-6 text-center text-gris">
-              Vous ne travaillez pas {jour === aujourdhui ? "aujourd'hui" : 'demain'}. L'équipe n'est visible que les jours où
-              vous travaillez.
+              Vous ne travaillez pas {jour === aujourdhui ? "aujourd'hui" : 'demain'}. L'équipe n'est visible que les
+              jours où vous travaillez.
             </p>
           ) : presents === null ? (
             <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
@@ -121,27 +124,32 @@ export default function FenetreEquipeDuJour({ onFermer }: { onFermer: () => void
                 return (
                   <li
                     key={`${p.employe_id}-${i}`}
-                    className={`flex items-center gap-3 rounded-xl border p-3 ${moi ? 'border-marque bg-marque-doux' : 'border-ligne'}`}
+                    className={`flex items-center gap-3 rounded-[18px] p-3 ${moi ? 'bg-marque-doux text-marque-texte' : 'bg-fond'}`}
                   >
                     <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
-                      style={{ background: c.fond, color: c.texte }}
+                      className="flex size-[42px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
+                      style={moi ? { background: 'var(--c-carte)' } : { background: c.fond, color: c.texte }}
                     >
                       {initiales(p.prenom, p.nom)}
                     </span>
-                    <span className="mr-auto min-w-0 truncate font-bold">
+                    <span className="mr-auto min-w-0 truncate font-semibold">
                       {p.prenom} {p.nom}
-                      {moi && <span className="font-medium text-gris"> (vous)</span>}
+                      {moi && <span className="font-medium"> (vous)</span>}
                     </span>
                     <span className="text-right">
-                      <span className="block text-lg font-extrabold">{heureLocale(new Date(p.debut))}</span>
-                      <span className="block text-xs text-gris">jusqu'à {heureLocale(new Date(p.fin))}</span>
+                      <span className="titre block text-xl leading-tight font-extrabold">
+                        {heureLocale(new Date(p.debut))}
+                      </span>
+                      <span className={`block text-xs font-medium ${moi ? '' : 'text-gris'}`}>
+                        jusqu'à {heureLocale(new Date(p.fin))}
+                      </span>
                     </span>
                   </li>
                 )
               })}
             </ul>
           )}
+          <p className="mt-3.5 text-center text-xs text-gris">Visible seulement les jours où vous travaillez.</p>
         </>
       )}
     </Fenetre>

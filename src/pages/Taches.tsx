@@ -27,14 +27,22 @@ export default function Taches() {
   const section: Section = (admin && SECTIONS.find((x) => x.id === params.get('onglet'))?.id) || 'jour'
 
   return (
-    <Gabarit titre="Checklists" surtitre={date}>
-      {admin && (
-        <Onglets
-          onglets={SECTIONS}
-          actif={section}
-          onChoisir={(id) => setParams(id === 'jour' ? {} : { onglet: id })}
-        />
-      )}
+    <Gabarit
+      titre="Checklists"
+      surtitre={date}
+      actions={
+        admin && (
+          <div className="-mb-4 w-full md:w-auto">
+            <Onglets
+              large
+              onglets={SECTIONS}
+              actif={section}
+              onChoisir={(id) => setParams(id === 'jour' ? {} : { onglet: id })}
+            />
+          </div>
+        )
+      }
+    >
       {section === 'gerer' ? (
         <GestionChecklists />
       ) : section === 'historique' ? (

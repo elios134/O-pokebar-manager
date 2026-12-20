@@ -52,7 +52,7 @@ const db = creerBase()
   await lien.click(); await page.waitForURL('**/cuisine')
 
   // DLC avec photo
-  await page.getByRole('button', { name: 'Ajouter un produit' }).click()
+  await page.getByRole('button', { name: 'Photographier une étiquette' }).click()
   const d = page.getByRole('dialog')
   await d.locator('input[type=file]').setInputFiles(photo)
   await d.getByRole('img', { name: "Photo de l'étiquette" }).waitFor()

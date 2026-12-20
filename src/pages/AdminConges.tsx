@@ -5,11 +5,10 @@ import FenetreAjoutConge from '../components/conges/FenetreAjoutConge'
 import OngletArretsAdmin from '../components/conges/OngletArretsAdmin'
 import OngletCompteurs from '../components/conges/OngletCompteurs'
 import Onglets from '../components/Onglets'
-import { champ } from '../components/Fenetre'
 import Gabarit from '../components/Gabarit'
 import { IconePlus } from '../components/Icones'
 import { couleurDe, initiales } from '../lib/couleurs'
-import { dateDuJour, formatPeriode, jourSuivant, nbJours } from '../lib/dates'
+import { dateDuJour, formatPeriode, jourLocal, jourSuivant, nbJours } from '../lib/dates'
 import { supabase } from '../lib/supabase'
 import { CHAMPS_CONGE, CHAMPS_PROFIL, type Conge, type Equipe, type Profil, type StatutConge } from '../lib/types'
 import { signalerDemandesModifiees } from '../lib/useDemandesEnAttente'
@@ -104,7 +103,7 @@ export default function AdminConges() {
           <button
             type="button"
             onClick={() => setAjout(true)}
-            className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce sm:text-[15px]"
+            className="flex h-11 items-center gap-2 rounded-[14px] bg-marque px-4 text-sm font-semibold text-sur-marque hover:bg-marque-fonce"
           >
             <IconePlus />
             Ajouter un congé
@@ -123,7 +122,7 @@ export default function AdminConges() {
         <OngletCompteurs profils={profils} onProfilsModifies={() => void charger()} />
       ) : (
         <>
-          <div role="tablist" className="mb-4 flex w-fit gap-1 rounded-xl bg-ligne p-1">
+          <div role="tablist" className="mb-4 flex w-fit gap-1 rounded-2xl bg-doux p-1">
             {(
               [
                 ['en_attente', `En attente${nbAttente ? ` (${nbAttente})` : ''}`],
@@ -135,8 +134,8 @@ export default function AdminConges() {
                 role="tab"
                 aria-selected={onglet === id}
                 onClick={() => setOnglet(id)}
-                className={`h-10 rounded-lg px-4 text-sm ${
-                  onglet === id ? 'bg-carte font-bold shadow-sm' : 'font-semibold text-gris'
+                className={`h-10 rounded-xl px-4 text-sm ${
+                  onglet === id ? 'bg-carte font-semibold text-encre' : 'font-medium text-gris'
                 }`}
               >
                 {texte}
@@ -201,6 +200,27 @@ export default function AdminConges() {
   )
 }
 
+const fmtJM = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+
+/** « 21 → 24 déc. », « 30 déc. → 2 janv. », « 21 déc. » */
+function fleche(debut: string, fin: string) {
+  const [d, f] = [dateDuJour(debut), dateDuJour(fin)]
+  if (debut === fin) return fmtJM.format(d)
+  if (d.getMonth() === f.getMonth()) return `${d.getDate()} → ${fmtJM.format(f)}`
+  return `${fmtJM.format(d)} → ${fmtJM.format(f)}`
+}
+
+/** « aujourd'hui », « hier », « il y a 3 jours », « le 2 déc. » */
+function depuis(quand: string) {
+  const jours = Math.round(
+    (dateDuJour(jourLocal(new Date())).getTime() - dateDuJour(jourLocal(new Date(quand))).getTime()) / 86_400_000,
+  )
+  if (jours <= 0) return "aujourd'hui"
+  if (jours === 1) return 'hier'
+  if (jours < 7) return `il y a ${jours} jours`
+  return `le ${fmtJM.format(new Date(quand))}`
+}
+
 function CarteConge({
   conge: c,
   nom,
@@ -229,7 +249,7 @@ function CarteConge({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-ligne bg-carte p-4">
+    <li className="flex flex-col gap-3.5 rounded-3xl border border-ligne bg-carte p-5">
       <div className="flex items-center gap-3">
         <div
           className="flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
@@ -238,42 +258,48 @@ function CarteConge({
           {ini}
         </div>
         <div className="mr-auto min-w-0">
-          <div className="truncate font-bold">{nom}</div>
-          {equipe && <div className="text-xs font-semibold text-gris">Équipe {equipe}</div>}
+          <div className="truncate text-base font-bold">{nom}</div>
+          <div className="text-xs text-gris">
+            {[equipe && `Équipe ${equipe}`, `demandé ${depuis(c.cree_le)}`].filter(Boolean).join(' · ')}
+          </div>
         </div>
         <BadgeStatut statut={c.statut} />
       </div>
-      <div>
-        <div className="font-semibold first-letter:uppercase">{formatPeriode(c.debut, c.fin)}</div>
-        <div className="text-sm text-gris">
+      <div className="flex flex-wrap items-baseline gap-x-2.5" title={formatPeriode(c.debut, c.fin)}>
+        <span className="titre text-[26px] leading-tight font-extrabold">{fleche(c.debut, c.fin)}</span>
+        <span className="text-sm text-gris">
           {jours} jour{jours > 1 ? 's' : ''}
           {c.motif && ` · ${c.motif}`}
-        </div>
+        </span>
       </div>
 
       {c.statut === 'en_attente' ? (
         <>
-          {horaires > 0 && (
-            <p className="rounded-lg bg-attention-doux px-3 py-2 text-sm text-attention-texte">
+          {horaires > 0 ? (
+            <p className="rounded-[14px] bg-attention-doux px-3 py-2.5 text-[13px] font-semibold text-attention-texte">
               {horaires} horaire{horaires > 1 ? 's' : ''} déjà prévu{horaires > 1 ? 's' : ''} pendant ce congé.
             </p>
+          ) : (
+            <p className="rounded-[14px] bg-ok-doux px-3 py-2.5 text-[13px] font-semibold text-ok-texte">
+              Aucun horaire prévu pendant ce congé
+            </p>
           )}
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-gris">
             Message pour l'employé (facultatif)
             <input
               type="text"
               maxLength={300}
               value={reponse}
               onChange={(e) => setReponse(e.target.value)}
-              className={champ}
+              className="h-11 rounded-[14px] border border-ligne bg-fond! px-3 text-[15px] font-normal text-encre"
             />
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               disabled={envoi}
               onClick={() => void agir('refuse')}
-              className="h-11 rounded-xl border border-alerte-bord font-bold text-alerte-texte hover:bg-alerte-doux disabled:opacity-60"
+              className="h-12 rounded-2xl border border-alerte-bord bg-carte font-bold text-alerte-texte hover:bg-alerte-doux disabled:opacity-60"
             >
               Refuser
             </button>
@@ -281,7 +307,7 @@ function CarteConge({
               type="button"
               disabled={envoi}
               onClick={() => void agir('accepte')}
-              className="h-11 rounded-xl bg-ok font-bold text-sur-marque hover:bg-ok-fonce disabled:opacity-60"
+              className="h-12 rounded-2xl bg-ok font-bold text-sur-marque hover:bg-ok-fonce disabled:opacity-60"
             >
               Accepter
             </button>
@@ -289,7 +315,7 @@ function CarteConge({
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-2 text-sm text-gris">
-          {c.reponse && <span className="rounded-lg bg-fond px-3 py-1.5 text-encre">« {c.reponse} »</span>}
+          {c.reponse && <span className="rounded-xl bg-doux px-3 py-1.5 text-encre">« {c.reponse} »</span>}
           <button
             type="button"
             disabled={envoi}

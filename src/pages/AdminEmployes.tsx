@@ -4,7 +4,6 @@ import FenetreCreation from '../components/employes/FenetreCreation'
 import FenetreDocuments from '../components/employes/FenetreDocuments'
 import FenetreEdition from '../components/employes/FenetreEdition'
 import GestionEquipes from '../components/employes/GestionEquipes'
-import { champ } from '../components/Fenetre'
 import Gabarit from '../components/Gabarit'
 import { IconePlus, IconeRecherche } from '../components/Icones'
 import { couleurDe, initiales } from '../lib/couleurs'
@@ -15,6 +14,7 @@ import { CHAMPS_PROFIL, NOMS_ROLES, type Equipe, type Profil, type Role } from '
 export default function AdminEmployes() {
   const { profil: moi } = useAuth()
   const [profils, setProfils] = useState<Profil[] | null>(null)
+  const [gererEquipes, setGererEquipes] = useState(false)
   const [recherche, setRecherche] = useState('')
   const [message, setMessage] = useState<{ type: 'ok' | 'erreur'; texte: string } | null>(null)
   const [enCours, setEnCours] = useState<string | null>(null)
@@ -46,7 +46,11 @@ export default function AdminEmployes() {
     setEnCours(null)
     const nomEquipe = equipes.find((e) => e.id === equipeId)?.nom
     if (error) setMessage({ type: 'erreur', texte: "Changement d'équipe impossible." })
-    else setMessage({ type: 'ok', texte: nomEquipe ? `${p.prenom} est dans l'équipe ${nomEquipe}.` : `${p.prenom} n'a plus d'équipe.` })
+    else
+      setMessage({
+        type: 'ok',
+        texte: nomEquipe ? `${p.prenom} est dans l'équipe ${nomEquipe}.` : `${p.prenom} n'a plus d'équipe.`,
+      })
     void charger()
   }
 
@@ -65,7 +69,8 @@ export default function AdminEmployes() {
 
   async function changerStatut(p: Profil) {
     const actif = !p.actif
-    if (!actif && !window.confirm(`Désactiver le compte de ${p.prenom} ${p.nom} ? Il ne pourra plus se connecter.`)) return
+    if (!actif && !window.confirm(`Désactiver le compte de ${p.prenom} ${p.nom} ? Il ne pourra plus se connecter.`))
+      return
     setEnCours(p.id)
     const err = await gererEmploye({ action: 'statut', id: p.id, actif })
     setEnCours(null)
@@ -84,56 +89,85 @@ export default function AdminEmployes() {
       (!filtreEquipe || (filtreEquipe === 'aucune' ? !p.equipe_id : p.equipe_id === filtreEquipe)),
   )
 
+  const actifs = (profils ?? []).filter((p) => p.actif).length
+  const compte = (id: string) =>
+    (profils ?? []).filter((p) => (id === 'aucune' ? !p.equipe_id : p.equipe_id === id)).length
+  const filtres = [
+    { id: '', texte: 'Toutes les équipes' },
+    ...equipes.map((e) => ({ id: e.id, texte: `${e.nom} · ${compte(e.id)}` })),
+    ...(compte('aucune') ? [{ id: 'aucune', texte: `Sans équipe · ${compte('aucune')}` }] : []),
+  ]
+
   return (
     <Gabarit
       titre="Employés"
+      sousTitre={
+        profils
+          ? `${actifs} compte${actifs > 1 ? 's' : ''} actif${actifs > 1 ? 's' : ''} · ${equipes.length} équipe${equipes.length > 1 ? 's' : ''}`
+          : undefined
+      }
       actions={
-        <button
-          type="button"
-          onClick={() => setCreation(true)}
-          className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce sm:text-[15px]"
-        >
-          <IconePlus />
-          Créer un compte
-        </button>
+        <>
+          <label className="relative flex w-full items-center sm:w-72">
+            <span className="sr-only">Rechercher</span>
+            <IconeRecherche className="absolute left-3.5 text-gris" />
+            <input
+              type="search"
+              placeholder="Rechercher un nom…"
+              value={recherche}
+              onChange={(e) => setRecherche(e.target.value)}
+              className="h-11 w-full rounded-[14px] border border-ligne bg-carte pr-3 pl-10 text-sm"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => setCreation(true)}
+            className="flex h-11 items-center gap-2 rounded-[14px] bg-marque px-4 text-sm font-semibold text-sur-marque hover:bg-marque-fonce"
+          >
+            <IconePlus />
+            Créer un compte
+          </button>
+        </>
       }
     >
-      <GestionEquipes
-        equipes={equipes}
-        profils={profils ?? []}
-        onChange={(m) => {
-          setMessage(m)
-          void charger()
-        }}
-      />
-
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <label className="relative flex items-center sm:w-80">
-          <span className="sr-only">Rechercher</span>
-          <IconeRecherche className="absolute left-3.5 text-gris" />
-          <input
-            type="search"
-            placeholder="Rechercher un nom…"
-            value={recherche}
-            onChange={(e) => setRecherche(e.target.value)}
-            className={`${champ} pl-10`}
-          />
-        </label>
-        <select
-          aria-label="Filtrer par équipe"
-          value={filtreEquipe}
-          onChange={(e) => setFiltreEquipe(e.target.value)}
-          className={`${champ} sm:w-56`}
+      <div
+        role="group"
+        aria-label="Filtrer par équipe"
+        className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0"
+      >
+        {filtres.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={filtreEquipe === f.id}
+            onClick={() => setFiltreEquipe(f.id)}
+            className={`h-[38px] shrink-0 rounded-full px-3.5 text-[13px] font-semibold ${
+              filtreEquipe === f.id ? 'bg-marque text-sur-marque' : 'border border-ligne bg-carte text-encre'
+            }`}
+          >
+            {f.texte}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-expanded={gererEquipes}
+          onClick={() => setGererEquipes((o) => !o)}
+          className="h-[38px] shrink-0 rounded-full px-3.5 text-[13px] font-semibold border border-dashed border-gris-clair text-gris hover:bg-doux"
         >
-          <option value="">Toutes les équipes</option>
-          {equipes.map((e) => (
-            <option key={e.id} value={e.id}>
-              Équipe {e.nom}
-            </option>
-          ))}
-          <option value="aucune">Sans équipe</option>
-        </select>
+          Gérer les équipes
+        </button>
       </div>
+
+      {gererEquipes && (
+        <GestionEquipes
+          equipes={equipes}
+          profils={profils ?? []}
+          onChange={(m) => {
+            setMessage(m)
+            void charger()
+          }}
+        />
+      )}
 
       {message && (
         <p
@@ -149,14 +183,17 @@ export default function AdminEmployes() {
       {profils === null ? (
         <p className="text-gris">Chargement…</p>
       ) : (
-        <ul className="flex flex-col gap-2 sm:gap-0 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-ligne sm:bg-carte">
+        <ul
+          aria-label="Liste des employés"
+          className="flex flex-col gap-2 sm:gap-0 sm:overflow-hidden sm:rounded-[28px] sm:border sm:border-ligne sm:bg-carte"
+        >
           {visibles.map((p) => {
             const c = couleurDe(profils.indexOf(p))
             const soiMeme = p.id === moi?.id
             return (
               <li
                 key={p.id}
-                className="flex flex-wrap items-center gap-3 rounded-2xl border border-ligne bg-carte p-3.5 sm:rounded-none sm:border-0 sm:border-t sm:px-5 sm:first:border-t-0"
+                className="flex flex-wrap items-center gap-3 rounded-[20px] border border-ligne bg-carte p-3.5 sm:rounded-none sm:border-0 sm:border-t sm:px-5 sm:py-3 sm:first:border-t-0"
               >
                 <div className={`flex min-w-0 flex-1 items-center gap-3 ${p.actif ? '' : 'opacity-60'}`}>
                   <div
@@ -166,16 +203,16 @@ export default function AdminEmployes() {
                     {initiales(p.prenom, p.nom)}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate font-bold">
+                    <div className="truncate font-semibold">
                       {p.prenom} {p.nom} {soiMeme && <span className="font-medium text-gris">(vous)</span>}
                     </div>
-                    <div className="truncate text-sm text-gris">{p.email}</div>
+                    <div className="truncate text-xs text-gris">{p.email}</div>
                   </div>
                 </div>
 
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                    p.actif ? 'bg-ok-doux text-ok-texte' : 'bg-ligne text-gris'
+                    p.actif ? 'bg-ok-doux text-ok-texte' : 'bg-doux text-gris'
                   }`}
                 >
                   {p.actif ? 'Actif' : 'Désactivé'}
@@ -187,7 +224,7 @@ export default function AdminEmployes() {
                     value={p.equipe_id ?? ''}
                     disabled={enCours === p.id}
                     onChange={(e) => void changerEquipe(p, e.target.value)}
-                    className="h-11 w-full rounded-lg border border-ligne-forte bg-carte px-2 text-sm disabled:opacity-60 sm:h-10 sm:w-40"
+                    className="h-11 w-full rounded-xl border border-ligne bg-fond px-2 text-sm disabled:opacity-60 sm:h-10 sm:w-40"
                   >
                     <option value="">Sans équipe</option>
                     {equipes.map((e) => (
@@ -201,7 +238,7 @@ export default function AdminEmployes() {
                     value={p.role}
                     disabled={soiMeme || enCours === p.id}
                     onChange={(e) => void changerRole(p, e.target.value as Role)}
-                    className="h-11 flex-1 rounded-lg border border-ligne-forte bg-carte px-2 text-sm disabled:opacity-60 sm:h-10 sm:flex-none"
+                    className="h-11 flex-1 rounded-xl border border-ligne bg-fond px-2 text-sm disabled:opacity-60 sm:h-10 sm:flex-none"
                   >
                     <option value="employe">Employé</option>
                     <option value="cuisine">Cuisine</option>
@@ -210,7 +247,7 @@ export default function AdminEmployes() {
                   <button
                     type="button"
                     onClick={() => setEdition(p)}
-                    className="h-11 flex-1 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond sm:h-10 sm:flex-none"
+                    className="h-11 flex-1 rounded-xl border border-ligne bg-carte px-3 text-sm font-semibold hover:bg-doux sm:h-10 sm:flex-none"
                   >
                     Modifier
                   </button>
@@ -218,7 +255,7 @@ export default function AdminEmployes() {
                     type="button"
                     onClick={() => setDocuments(p)}
                     aria-label={`Documents de ${p.prenom} ${p.nom}`}
-                    className="h-11 flex-1 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond sm:h-10 sm:flex-none"
+                    className="h-11 flex-1 rounded-xl border border-ligne bg-carte px-3 text-sm font-semibold hover:bg-doux sm:h-10 sm:flex-none"
                   >
                     Documents
                   </button>
@@ -227,7 +264,7 @@ export default function AdminEmployes() {
                       type="button"
                       disabled={enCours === p.id}
                       onClick={() => void changerStatut(p)}
-                      className="h-11 flex-1 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond disabled:opacity-60 sm:h-10 sm:w-28 sm:flex-none"
+                      className="h-11 flex-1 rounded-xl border border-ligne bg-carte px-3 text-sm font-semibold hover:bg-doux disabled:opacity-60 sm:h-10 sm:w-28 sm:flex-none"
                     >
                       {enCours === p.id ? '…' : p.actif ? 'Désactiver' : 'Réactiver'}
                     </button>
