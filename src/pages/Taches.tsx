@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import ChecklistsDuJour from '../components/checklists/ChecklistsDuJour'
@@ -18,10 +19,15 @@ export default function Taches() {
   const { profil } = useAuth()
   const admin = profil?.role === 'admin'
   const [params, setParams] = useSearchParams()
+  const [date] = useState(() =>
+    new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+      .format(new Date())
+      .replace(/^./, (c) => c.toUpperCase()),
+  )
   const section: Section = (admin && SECTIONS.find((x) => x.id === params.get('onglet'))?.id) || 'jour'
 
   return (
-    <Gabarit titre="Checklists">
+    <Gabarit titre="Checklists" surtitre={date}>
       {admin && (
         <Onglets
           onglets={SECTIONS}

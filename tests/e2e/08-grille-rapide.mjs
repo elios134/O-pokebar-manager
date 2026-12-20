@@ -70,7 +70,7 @@ db.conges.push({ id: 'c2', employe_id: 'K', debut: jl(4), fin: jl(4), motif: nul
   await caseDe(page, 'Léa Martin', 0).focus(); await page.keyboard.press('s')
   verif('clavier : lettre S remplit la case', (await caseDe(page, 'Léa Martin', 0).innerText()).startsWith('S'))
   await caseDe(page, 'Karim Benali', 1).focus(); await page.keyboard.press('Delete')
-  verif('clavier : Suppr vide la case', (await caseDe(page, 'Karim Benali', 1).innerText()).trim() === '+')
+  verif('clavier : Suppr vide la case', (await caseDe(page, 'Karim Benali', 1).innerText()).trim() === 'repos')
   await page.keyboard.press('ArrowRight')
   verif('clavier : flèche droite déplace la case active', await caseDe(page, 'Karim Benali', 2).evaluate((e) => e === document.activeElement))
 

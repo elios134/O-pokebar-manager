@@ -7,9 +7,16 @@ import Onglets from '../components/Onglets'
 import Fenetre, { boutonPrincipal, boutonSecondaire, champ, etiquette } from '../components/Fenetre'
 import Gabarit from '../components/Gabarit'
 import { IconePlus } from '../components/Icones'
-import { formatPeriode, jourLocal, nbJours } from '../lib/dates'
+import { dateDuJour, jourLocal, nbJours, periodeCourte } from '../lib/dates'
 import { supabase } from '../lib/supabase'
-import { CHAMPS_CONGE, type Conge } from '../lib/types'
+import { CHAMPS_CONGE, type Conge, type StatutConge } from '../lib/types'
+
+const fmtMoisCourt = new Intl.DateTimeFormat('fr-FR', { month: 'short' })
+const COULEUR_STATUT: Record<StatutConge, string> = {
+  en_attente: 'bg-attention-doux text-attention-texte',
+  accepte: 'bg-ok-doux text-ok-texte',
+  refuse: 'bg-alerte-doux text-alerte-texte',
+}
 
 const SECTIONS = [
   { id: 'conges', texte: 'Congés' },
@@ -57,27 +64,23 @@ export default function MesConges() {
   }
 
   return (
-    <Gabarit
-      titre="Mes congés"
-      actions={
-        section === 'conges' && (
-          <button
-            type="button"
-            onClick={() => setDemande(true)}
-            className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce sm:text-[15px]"
-          >
-            <IconePlus />
-            Demander un congé
-          </button>
-        )
-      }
-    >
+    <Gabarit titre="Congés">
       <Onglets
         onglets={SECTIONS}
         actif={section}
         onChoisir={(id) => setParams(id === 'conges' ? {} : { onglet: id })}
         large
       />
+      {section === 'conges' && (
+        <button
+          type="button"
+          onClick={() => setDemande(true)}
+          className="mb-5 flex h-14 w-full items-center justify-center gap-2 rounded-[20px] bg-marque text-[15px] font-bold text-sur-marque hover:bg-marque-fonce sm:w-auto sm:px-6"
+        >
+          <IconePlus />
+          Demander un congé
+        </button>
+      )}
       {section === 'maladie' ? (
         <OngletMesArrets employeId={profil!.id} />
       ) : (
@@ -100,36 +103,50 @@ export default function MesConges() {
               Vous n'avez encore fait aucune demande de congé.
             </div>
           ) : (
-            <ul className="flex flex-col gap-3">
-              {conges.map((c) => (
-                <li key={c.id} className="rounded-2xl border border-ligne bg-carte p-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="mr-auto font-bold first-letter:uppercase">{formatPeriode(c.debut, c.fin)}</span>
-                    <BadgeStatut statut={c.statut} />
-                  </div>
-                  <div className="mt-1 text-sm text-gris">
-                    {nbJours(c.debut, c.fin)} jour
-                    {nbJours(c.debut, c.fin) > 1 ? 's' : ''}
-                    {c.motif && ` · ${c.motif}`}
-                  </div>
-                  {c.reponse && (
-                    <div className="mt-2 rounded-lg bg-fond px-3 py-2 text-sm">
-                      <span className="font-semibold">Réponse : </span>
-                      {c.reponse}
+            <>
+              <h2 className="mb-3 text-[17px] font-bold">Mes demandes</h2>
+              <ul className="flex flex-col gap-2.5 sm:max-w-2xl">
+                {conges.map((c) => (
+                  <li key={c.id} className="rounded-[20px] border border-ligne bg-carte px-4 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={`flex size-11 shrink-0 flex-col items-center justify-center rounded-[14px] text-[15px] leading-none font-extrabold ${COULEUR_STATUT[c.statut]}`}
+                      >
+                        {String(dateDuJour(c.debut).getDate()).padStart(2, '0')}
+                        <span className="text-[10px] font-semibold">{fmtMoisCourt.format(dateDuJour(c.debut))}</span>
+                      </span>
+                      <div className="mr-auto min-w-0">
+                        <div className="text-[15px] font-semibold first-letter:uppercase">
+                          {periodeCourte(c.debut, c.fin)}
+                        </div>
+                        <div className="text-[13px] text-gris">
+                          {nbJours(c.debut, c.fin)} jour
+                          {nbJours(c.debut, c.fin) > 1 ? 's' : ''}
+                          {c.motif && ` · ${c.motif}`}
+                        </div>
+                      </div>
+                      <BadgeStatut statut={c.statut} />
                     </div>
-                  )}
-                  {c.statut === 'en_attente' && (
-                    <button
-                      type="button"
-                      onClick={() => void annuler(c)}
-                      className="mt-3 h-10 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond"
-                    >
-                      Annuler la demande
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+                    {c.reponse && (
+                      <div className="mt-2 rounded-xl bg-doux px-3 py-2 text-sm">
+                        <span className="font-semibold">Réponse : </span>
+                        {c.reponse}
+                      </div>
+                    )}
+                    {c.statut === 'en_attente' && (
+                      <button
+                        type="button"
+                        onClick={() => void annuler(c)}
+                        className="mt-3 h-10 rounded-xl border border-ligne px-3 text-sm font-semibold hover:bg-doux"
+                      >
+                        Annuler la demande
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </>
       )}

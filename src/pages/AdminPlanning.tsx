@@ -9,6 +9,8 @@ import SemaineType from '../components/grille/SemaineType'
 import TableauEmploye, { type SemaineEmploye } from '../components/grille/TableauEmploye'
 import TableauGrille, { type LigneGrille } from '../components/grille/TableauGrille'
 import Gabarit from '../components/Gabarit'
+import { useAlertesCuisine } from '../lib/useAlertesCuisine'
+import { useDemandesEnAttente } from '../lib/useDemandesEnAttente'
 import { couleurDe, initiales } from '../lib/couleurs'
 import {
   CHAMPS_MODELE,
@@ -50,8 +52,18 @@ function plageDuMois(mois: string) {
 
 function Fleche({ sens, ...p }: { sens: 'gauche' | 'droite' } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" className="flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-fond" {...p}>
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <button type="button" className="flex size-10 shrink-0 items-center justify-center rounded-xl hover:bg-doux" {...p}>
+      <svg
+        aria-hidden="true"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d={sens === 'gauche' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} />
       </svg>
     </button>
@@ -82,6 +94,9 @@ export default function AdminPlanning() {
   const plage = parMois ? plageDuMois(mois) : { premier: lundi, nb: 7 }
   const grille = useGrille(plage.premier, plage.nb)
   const { jours, contenu, setMessage } = grille
+  const congesEnAttente = useDemandesEnAttente('conges', true)
+  const acomptesEnAttente = useDemandesEnAttente('acomptes', true)
+  const alertesCuisine = useAlertesCuisine(true, true)
 
   const chargerModeles = useCallback(
     () =>
@@ -90,7 +105,9 @@ export default function AdminPlanning() {
         .select(CHAMPS_MODELE)
         .order('ordre')
         .then(({ data }) =>
-          setModeles(((data ?? []) as ModeleHoraire[]).map((m) => ({ ...m, creneaux: normaliserCreneaux(m.creneaux) }))),
+          setModeles(
+            ((data ?? []) as ModeleHoraire[]).map((m) => ({ ...m, creneaux: normaliserCreneaux(m.creneaux) })),
+          ),
         ),
     [],
   )
@@ -116,7 +133,8 @@ export default function AdminPlanning() {
   }, [chargerModeles, setMessage])
 
   // ---------- Remplir les cases (commun aux deux vues) ----------
-  const modeleDe = (creneaux: Creneau[]) => (creneaux.length ? modeles.find((m) => memesHeures(m.creneaux, creneaux)) : undefined)
+  const modeleDe = (creneaux: Creneau[]) =>
+    creneaux.length ? modeles.find((m) => memesHeures(m.creneaux, creneaux)) : undefined
   const creneauxDuPinceau = (p: string) => (p === GOMME ? [] : modeles.find((m) => m.id === p)?.creneaux)
 
   function caseDe(employe: string, jour: string): CaseGrille {
@@ -202,7 +220,9 @@ export default function AdminPlanning() {
     const { data, error } = await lireHoraires(decaler(lundi, -7), lundi)
     if (error) return setMessage({ type: 'erreur', texte: 'Impossible de lire la semaine précédente.' })
     const avant = parCase(data as Horaire[], 7)
-    const n = grille.remplirCases(visibles.flatMap((p) => jours.map((j): [string, Creneau[]] => [cle(p.id, j), avant[cle(p.id, j)] ?? []])))
+    const n = grille.remplirCases(
+      visibles.flatMap((p) => jours.map((j): [string, Creneau[]] => [cle(p.id, j), avant[cle(p.id, j)] ?? []])),
+    )
     setMessage({
       type: 'ok',
       texte: n
@@ -212,7 +232,10 @@ export default function AdminPlanning() {
   }
 
   function vueEquipe() {
-    const groupes = [...equipes.map((e) => ({ id: e.id as string | null, nom: e.nom })), { id: null, nom: 'Sans équipe' }]
+    const groupes = [
+      ...equipes.map((e) => ({ id: e.id as string | null, nom: e.nom })),
+      { id: null, nom: 'Sans équipe' },
+    ]
       .map((g) => ({
         nom: g.nom,
         lignes: visibles
@@ -241,7 +264,8 @@ export default function AdminPlanning() {
       }
       return { presents, heures }
     })
-    if (!groupes.length) return <p className="rounded-2xl border border-ligne bg-carte p-5 text-gris">Aucun employé dans cette équipe.</p>
+    if (!groupes.length)
+      return <p className="rounded-2xl border border-ligne bg-carte p-5 text-gris">Aucun employé dans cette équipe.</p>
     return (
       <TableauGrille
         jours={jours}
@@ -363,7 +387,9 @@ export default function AdminPlanning() {
       else {
         // Semaine en cours si elle est dans le mois affiché, sinon la première semaine du mois.
         const cetteSemaine = jourLocal(debutSemaine(new Date()))
-        const dansLeMois = [cetteSemaine, decaler(cetteSemaine, 6)].some((j) => dateDuJour(j).getMonth() === moisCourant)
+        const dansLeMois = [cetteSemaine, decaler(cetteSemaine, 6)].some(
+          (j) => dateDuJour(j).getMonth() === moisCourant,
+        )
         setLundi(dansLeMois ? cetteSemaine : jourLocal(debutSemaine(dateDuJour(mois))))
       }
       setPeriode(p)
@@ -371,6 +397,12 @@ export default function AdminPlanning() {
   }
 
   const premiereChoisie = [...selection][0]
+  // Chiffres clés de la semaine (vue équipe, employés affichés).
+  const heuresSemaine = visibles.reduce(
+    (t, p) => t + jours.reduce((s, j) => s + dureeCreneaux(j, contenu(cle(p.id, j))), 0),
+    0,
+  )
+  const heuresContrat = visibles.reduce((t, p) => t + (p.heures_contrat ?? 0), 0)
   const finSemaine = decaler(lundi, 6)
   const titrePeriode = parMois
     ? fmtMois.format(dateDuJour(mois)).replace(/^./, (c) => c.toUpperCase())
@@ -380,25 +412,37 @@ export default function AdminPlanning() {
 
   const lienPdf =
     vue === 'equipe'
-      ? lienImpression(dateDuJour(lundi), { periode: 'semaine', equipe: equipe || undefined, employe: filtreEmploye || undefined })
+      ? lienImpression(dateDuJour(lundi), {
+          periode: 'semaine',
+          equipe: equipe || undefined,
+          employe: filtreEmploye || undefined,
+        })
       : lienImpression(dateDuJour(parMois ? mois : lundi), { periode, employe: emp?.id })
 
   const onglet = (actif: boolean) =>
-    `h-10 flex-1 rounded-[9px] px-4 text-sm sm:flex-none ${
-      actif ? 'bg-carte font-bold text-encre shadow-[0_1px_3px_rgba(22,24,29,0.12)]' : 'font-semibold text-gris'
-    }`
+    `h-10 flex-1 rounded-xl px-4 text-sm sm:flex-none ${actif ? 'bg-carte font-semibold text-encre' : 'font-medium text-gris'}`
 
   return (
     <Gabarit
-      titre="Planning de l'équipe"
+      titre="Planning"
+      sousTitre={vue === 'equipe' ? `Semaine ${numeroSemaine(dateDuJour(lundi))} · ${titrePeriode}` : undefined}
       actions={
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-          <div role="group" aria-label="Affichage" className="flex flex-1 rounded-xl bg-ligne p-1 sm:flex-none">
-            <button type="button" aria-pressed={vue === 'equipe'} onClick={() => vue !== 'equipe' && changerPlage(() => setParams({}))} className={onglet(vue === 'equipe')}>
-              <span className="sm:hidden">Équipe</span>
-              <span className="hidden sm:inline">Toute l'équipe</span>
+          <div role="group" aria-label="Affichage" className="flex flex-1 rounded-2xl bg-doux p-1 sm:flex-none">
+            <button
+              type="button"
+              aria-pressed={vue === 'equipe'}
+              onClick={() => vue !== 'equipe' && changerPlage(() => setParams({}))}
+              className={onglet(vue === 'equipe')}
+            >
+              Équipe
             </button>
-            <button type="button" aria-pressed={vue === 'employe'} onClick={() => emp && vue !== 'employe' && voirEmploye(emp.id)} className={onglet(vue === 'employe')}>
+            <button
+              type="button"
+              aria-pressed={vue === 'employe'}
+              onClick={() => emp && vue !== 'employe' && voirEmploye(emp.id)}
+              className={onglet(vue === 'employe')}
+            >
               <span className="sm:hidden">Employé</span>
               <span className="hidden sm:inline">Par employé</span>
             </button>
@@ -406,7 +450,7 @@ export default function AdminPlanning() {
           <button
             type="button"
             onClick={() => naviguer(lienPdf)}
-            className="flex h-12 items-center justify-center rounded-xl border border-ligne-forte bg-carte px-4 font-semibold hover:bg-fond"
+            className="flex h-12 items-center justify-center rounded-xl border border-ligne bg-carte px-4 text-sm font-semibold hover:bg-doux"
           >
             Exporter en PDF
           </button>
@@ -414,6 +458,47 @@ export default function AdminPlanning() {
       }
     >
       <div className="flex flex-col gap-3 pb-40 sm:pb-24">
+        {vue === 'equipe' && grille.charge && (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <section className="rounded-3xl border border-ligne bg-carte p-4">
+              <div className="text-[13px] text-gris">Heures planifiées</div>
+              <div className="titre text-[28px] leading-tight font-extrabold">{texteHeures(heuresSemaine)}</div>
+              <div
+                className={`text-xs ${heuresContrat && heuresSemaine > heuresContrat ? 'text-marque-texte' : 'text-ok-texte'}`}
+              >
+                {heuresContrat ? `sur ${texteHeures(heuresContrat)} au contrat` : 'contrats non renseignés'}
+              </div>
+            </section>
+            <section className="rounded-3xl border border-ligne bg-carte p-4">
+              <div className="text-[13px] text-gris">Demandes en attente</div>
+              <div className="titre text-[28px] leading-tight font-extrabold">
+                {congesEnAttente + acomptesEnAttente}
+              </div>
+              <div className="text-xs text-gris">
+                {congesEnAttente} congé{congesEnAttente > 1 ? 's' : ''} · {acomptesEnAttente} acompte
+                {acomptesEnAttente > 1 ? 's' : ''}
+              </div>
+            </section>
+            <section className="rounded-3xl border border-ligne bg-carte p-4">
+              <div className="text-[13px] text-gris">Cuisine</div>
+              <div className="titre text-[28px] leading-tight font-extrabold">
+                {alertesCuisine} alerte{alertesCuisine > 1 ? 's' : ''}
+              </div>
+              <div className={`text-xs ${alertesCuisine ? 'text-alerte-texte' : 'text-gris'}`}>
+                {alertesCuisine ? 'À vérifier dans Cuisine' : 'Rien à signaler'}
+              </div>
+            </section>
+            <section
+              className={`rounded-3xl p-4 ${grille.nbModifs ? 'bg-marque-doux text-marque-texte' : 'border border-ligne bg-carte'}`}
+            >
+              <div className={`text-[13px] ${grille.nbModifs ? '' : 'text-gris'}`}>Cases modifiées</div>
+              <div className="titre text-[28px] leading-tight font-extrabold">{grille.nbModifs}</div>
+              <div className={`text-xs ${grille.nbModifs ? '' : 'text-gris'}`}>
+                {grille.nbModifs ? 'Pensez à enregistrer' : 'Tout est enregistré'}
+              </div>
+            </section>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {vue === 'employe' && emp && (
             <div className="flex items-center gap-1 rounded-xl border border-ligne bg-carte p-1">
@@ -424,7 +509,10 @@ export default function AdminPlanning() {
               />
               <span
                 className="hidden size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold sm:flex"
-                style={{ background: couleurDe(profils.indexOf(emp)).fond, color: couleurDe(profils.indexOf(emp)).texte }}
+                style={{
+                  background: couleurDe(profils.indexOf(emp)).fond,
+                  color: couleurDe(profils.indexOf(emp)).texte,
+                }}
               >
                 {initiales(emp.prenom, emp.nom)}
               </span>
@@ -448,27 +536,54 @@ export default function AdminPlanning() {
                   {emp.heures_contrat ? `Contrat ${texteHeures(emp.heures_contrat)} / sem.` : 'Contrat non renseigné'}
                 </span>
               </span>
-              <Fleche sens="droite" aria-label="Employé suivant" onClick={() => changerEmploye(profils[(profils.indexOf(emp) + 1) % profils.length].id)} />
+              <Fleche
+                sens="droite"
+                aria-label="Employé suivant"
+                onClick={() => changerEmploye(profils[(profils.indexOf(emp) + 1) % profils.length].id)}
+              />
             </div>
           )}
 
           {vue === 'employe' && (
-            <div role="group" aria-label="Période" className="flex rounded-xl bg-ligne p-1">
-              <button type="button" aria-pressed={periode === 'semaine'} onClick={() => changerPeriode('semaine')} className={onglet(periode === 'semaine')}>
+            <div role="group" aria-label="Période" className="flex rounded-2xl bg-doux p-1">
+              <button
+                type="button"
+                aria-pressed={periode === 'semaine'}
+                onClick={() => changerPeriode('semaine')}
+                className={onglet(periode === 'semaine')}
+              >
                 Semaine
               </button>
-              <button type="button" aria-pressed={periode === 'mois'} onClick={() => changerPeriode('mois')} className={onglet(periode === 'mois')}>
+              <button
+                type="button"
+                aria-pressed={periode === 'mois'}
+                onClick={() => changerPeriode('mois')}
+                className={onglet(periode === 'mois')}
+              >
                 Mois
               </button>
             </div>
           )}
 
           <div className="flex items-center gap-1 rounded-xl border border-ligne bg-carte p-1">
-            <Fleche sens="gauche" aria-label={parMois ? 'Mois précédent' : 'Semaine précédente'} onClick={() => deplacer(-1)} />
-            <button type="button" onClick={() => deplacer(0)} title="Revenir à aujourd'hui" className="h-10 rounded-lg px-2 font-bold whitespace-nowrap hover:bg-fond">
+            <Fleche
+              sens="gauche"
+              aria-label={parMois ? 'Mois précédent' : 'Semaine précédente'}
+              onClick={() => deplacer(-1)}
+            />
+            <button
+              type="button"
+              onClick={() => deplacer(0)}
+              title="Revenir à aujourd'hui"
+              className="h-10 rounded-lg px-2 font-bold whitespace-nowrap hover:bg-fond"
+            >
               {titrePeriode}
             </button>
-            <Fleche sens="droite" aria-label={parMois ? 'Mois suivant' : 'Semaine suivante'} onClick={() => deplacer(1)} />
+            <Fleche
+              sens="droite"
+              aria-label={parMois ? 'Mois suivant' : 'Semaine suivante'}
+              onClick={() => deplacer(1)}
+            />
           </div>
 
           {vue === 'equipe' && (
@@ -524,17 +639,33 @@ export default function AdminPlanning() {
           )}
         </div>
 
-        <Palette modeles={modeles} pinceau={pinceau} selection={selection.size} onChoisir={choisirPalette} onGerer={() => setFenetre('modeles')} />
+        {vue === 'employe' && (
+          <Palette
+            modeles={modeles}
+            pinceau={pinceau}
+            selection={selection.size}
+            onChoisir={choisirPalette}
+            onGerer={() => setFenetre('modeles')}
+          />
+        )}
 
         {selection.size > 0 && (
           <div className="hidden flex-wrap items-center gap-2 rounded-xl border border-marque bg-marque-doux px-4 py-2 sm:flex">
             <span className="mr-auto font-bold text-marque-texte">
               {selection.size} case{selection.size > 1 ? 's' : ''} choisie{selection.size > 1 ? 's' : ''}
             </span>
-            <button type="button" onClick={() => setFenetre('creneaux')} className="h-10 rounded-lg border border-ligne-forte bg-carte px-3 text-sm font-bold hover:bg-fond">
+            <button
+              type="button"
+              onClick={() => setFenetre('creneaux')}
+              className="h-10 rounded-lg border border-ligne-forte bg-carte px-3 text-sm font-bold hover:bg-fond"
+            >
               Heures et note…
             </button>
-            <button type="button" onClick={() => setSelection(new Set())} className="h-10 rounded-lg px-3 text-sm font-bold text-marque-texte hover:bg-carte">
+            <button
+              type="button"
+              onClick={() => setSelection(new Set())}
+              className="h-10 rounded-lg px-3 text-sm font-bold text-marque-texte hover:bg-carte"
+            >
               Annuler la sélection
             </button>
           </div>
@@ -549,12 +680,28 @@ export default function AdminPlanning() {
           </p>
         )}
 
-        {!grille.charge || !profils.length ? <p className="text-gris">Chargement…</p> : vue === 'equipe' ? vueEquipe() : emp && vueEmploye(emp)}
+        {!grille.charge || !profils.length ? (
+          <p className="text-gris">Chargement…</p>
+        ) : vue === 'equipe' ? (
+          <section aria-label="Grille de la semaine" className="rounded-[28px] border border-ligne">
+            <Palette
+              colle
+              modeles={modeles}
+              pinceau={pinceau}
+              selection={selection.size}
+              onChoisir={choisirPalette}
+              onGerer={() => setFenetre('modeles')}
+            />
+            {vueEquipe()}
+          </section>
+        ) : (
+          emp && vueEmploye(emp)
+        )}
 
         <p className="hidden text-[13px] text-gris sm:block">
-          <b className="text-encre">Au clavier :</b> flèches pour se déplacer, la lettre d'un horaire type pour remplir la case,
-          Suppr pour la vider. Les congés acceptés sont grisés et ne peuvent pas être remplis. Point rouge : pas encore
-          enregistré · point orange : demande de congé en attente.
+          <b className="text-encre">Au clavier :</b> flèches pour se déplacer, la lettre d'un horaire type pour remplir
+          la case, Suppr pour la vider. Les congés acceptés sont grisés et ne peuvent pas être remplis. Point rouge :
+          pas encore enregistré · point orange : demande de congé en attente.
         </p>
       </div>
 
@@ -584,7 +731,9 @@ export default function AdminPlanning() {
         />
       )}
 
-      {fenetre === 'modeles' && <FenetreModeles modeles={modeles} onFermer={() => setFenetre(null)} onChange={() => void chargerModeles()} />}
+      {fenetre === 'modeles' && (
+        <FenetreModeles modeles={modeles} onFermer={() => setFenetre(null)} onChange={() => void chargerModeles()} />
+      )}
     </Gabarit>
   )
 }

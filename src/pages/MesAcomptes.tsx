@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import BadgeStatut from '../components/BadgeStatut'
-import Fenetre, { boutonPrincipal, boutonSecondaire, champ, etiquette } from '../components/Fenetre'
 import Gabarit from '../components/Gabarit'
-import { IconePlus } from '../components/Icones'
 import { euros, lireMontant } from '../lib/dates'
 import { supabase } from '../lib/supabase'
 import { CHAMPS_ACOMPTE, type Acompte } from '../lib/types'
@@ -14,7 +12,6 @@ const fmtDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long'
 export default function MesAcomptes() {
   const { profil } = useAuth()
   const [acomptes, setAcomptes] = useState<Acompte[] | null>(null)
-  const [demande, setDemande] = useState(false)
   const [message, setMessage] = useState<{ type: 'ok' | 'erreur'; texte: string } | null>(null)
 
   const charger = useCallback(
@@ -45,89 +42,79 @@ export default function MesAcomptes() {
   }
 
   return (
-    <Gabarit
-      titre="Mes acomptes"
-      actions={
-        <button
-          type="button"
-          disabled={enAttente}
-          title={enAttente ? 'Une demande est déjà en attente de réponse.' : undefined}
-          onClick={() => setDemande(true)}
-          className="flex h-11 items-center gap-2 rounded-xl bg-marque px-4 text-sm font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50 sm:text-[15px]"
-        >
-          <IconePlus />
-          Demander un acompte
-        </button>
-      }
-    >
-      {enAttente && (
-        <p className="mb-4 rounded-lg bg-attention-doux px-3 py-2 text-sm text-attention-texte">
-          Une demande est en attente : vous pourrez en faire une autre après la réponse (ou en l'annulant).
-        </p>
-      )}
-      {message && (
-        <p
-          role={message.type === 'erreur' ? 'alert' : 'status'}
-          className={`mb-4 rounded-lg px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}
-        >
-          {message.texte}
-        </p>
-      )}
+    <Gabarit titre="Acomptes" sousTitre="Une avance sur votre salaire du mois.">
+      <div className="flex flex-col gap-4 sm:max-w-xl">
+        {message && (
+          <p
+            role={message.type === 'erreur' ? 'alert' : 'status'}
+            className={`rounded-xl px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}
+          >
+            {message.texte}
+          </p>
+        )}
+        {enAttente ? (
+          <p className="rounded-3xl bg-attention-doux p-4 text-sm text-attention-texte">
+            Une demande est en attente : vous pourrez en faire une autre après la réponse (ou en l'annulant).
+          </p>
+        ) : (
+          <FormulaireDemande
+            employeId={profil!.id}
+            onEnvoyee={() => {
+              setMessage({ type: 'ok', texte: 'Demande envoyée. Vous verrez ici la réponse de votre responsable.' })
+              void charger()
+            }}
+          />
+        )}
 
-      {acomptes === null ? (
-        <p className="text-gris">Chargement…</p>
-      ) : acomptes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-ligne-forte bg-carte p-8 text-center text-gris">
-          Vous n'avez encore fait aucune demande d'acompte.
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {acomptes.map((a) => (
-            <li key={a.id} className="rounded-2xl border border-ligne bg-carte p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="mr-auto text-lg font-extrabold">{euros(a.montant)}</span>
-                <BadgeStatut statut={a.statut} />
-              </div>
-              <div className="mt-1 text-sm text-gris">
-                Demandé le {fmtDate.format(new Date(a.cree_le))}
-                {a.motif && ` · ${a.motif}`}
-              </div>
-              {a.reponse && (
-                <div className="mt-2 rounded-lg bg-fond px-3 py-2 text-sm">
-                  <span className="font-semibold">Réponse : </span>
-                  {a.reponse}
+        <h2 className="mt-1 text-[17px] font-bold">Historique</h2>
+        {acomptes === null ? (
+          <p className="text-gris">Chargement…</p>
+        ) : acomptes.length === 0 ? (
+          <div className="rounded-[20px] border border-dashed border-ligne-forte bg-carte p-6 text-center text-gris">
+            Vous n'avez encore fait aucune demande d'acompte.
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-2.5">
+            {acomptes.map((a) => (
+              <li key={a.id} className="rounded-[20px] border border-ligne bg-carte px-4 py-3.5">
+                <div className="flex items-center gap-3">
+                  <div className="mr-auto min-w-0">
+                    <div className="titre text-lg font-bold">{euros(a.montant)}</div>
+                    <div className="text-[13px] text-gris">
+                      Demandé le {fmtDate.format(new Date(a.cree_le))}
+                      {a.motif && ` · ${a.motif}`}
+                    </div>
+                  </div>
+                  <BadgeStatut statut={a.statut} />
                 </div>
-              )}
-              {a.statut === 'en_attente' && (
-                <button
-                  type="button"
-                  onClick={() => void annuler(a)}
-                  className="mt-3 h-10 rounded-lg border border-ligne-forte px-3 text-sm font-semibold hover:bg-fond"
-                >
-                  Annuler la demande
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {demande && (
-        <FenetreDemande
-          employeId={profil!.id}
-          onFermer={() => setDemande(false)}
-          onEnvoyee={() => {
-            setDemande(false)
-            setMessage({ type: 'ok', texte: 'Demande envoyée. Vous verrez ici la réponse de votre responsable.' })
-            void charger()
-          }}
-        />
-      )}
+                {a.reponse && (
+                  <div className="mt-2 rounded-xl bg-doux px-3 py-2 text-sm">
+                    <span className="font-semibold">Réponse : </span>
+                    {a.reponse}
+                  </div>
+                )}
+                {a.statut === 'en_attente' && (
+                  <button
+                    type="button"
+                    onClick={() => void annuler(a)}
+                    className="mt-3 h-10 rounded-xl border border-ligne px-3 text-sm font-semibold hover:bg-doux"
+                  >
+                    Annuler la demande
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </Gabarit>
   )
 }
 
-function FenetreDemande({ employeId, onFermer, onEnvoyee }: { employeId: string; onFermer: () => void; onEnvoyee: () => void }) {
+const MONTANTS = [50, 100, 150, 200]
+
+/** Formulaire de demande, directement sur la page : gros montant, montants rapides, motif. */
+function FormulaireDemande({ employeId, onEnvoyee }: { employeId: string; onEnvoyee: () => void }) {
   const [montant, setMontant] = useState('')
   const [motif, setMotif] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
@@ -146,51 +133,71 @@ function FenetreDemande({ employeId, onFermer, onEnvoyee }: { employeId: string;
     if (error) {
       return setErreur(error.code === '23505' ? 'Une demande est déjà en attente.' : 'Envoi impossible. Réessayez.')
     }
+    setMontant('')
+    setMotif('')
+    setErreur(null)
     onEnvoyee()
   }
 
   return (
-    <Fenetre titre="Demander un acompte" onFermer={onFermer}>
-      <form onSubmit={envoyer} className="flex flex-col gap-4">
-        <label className={etiquette}>
-          Montant (€)
+    <form
+      onSubmit={envoyer}
+      aria-label="Demander un acompte"
+      className="flex flex-col gap-3.5 rounded-3xl border border-ligne bg-carte p-[18px]"
+    >
+      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-gris">
+        Montant (€)
+        <span className="flex items-baseline gap-1.5 border-b-2 border-marque py-1.5">
           <input
             type="text"
             required
             inputMode="decimal"
             autoComplete="off"
-            placeholder="Ex. : 200"
+            placeholder="0"
             value={montant}
             onChange={(e) => setMontant(e.target.value)}
-            className={champ}
+            className="titre w-full min-w-0 bg-transparent! text-[44px] leading-none font-extrabold text-encre outline-none placeholder:text-gris-clair"
           />
-        </label>
-        <label className={etiquette}>
-          Motif (facultatif)
-          <input
-            type="text"
-            maxLength={300}
-            placeholder="Ex. : dépense imprévue"
-            value={motif}
-            onChange={(e) => setMotif(e.target.value)}
-            className={champ}
-          />
-        </label>
-        <p className="-mt-1 text-[13px] text-gris">L'acompte sera déduit de votre prochain salaire.</p>
-        {erreur && (
-          <p role="alert" className="rounded-lg bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
-            {erreur}
-          </p>
-        )}
-        <div className="mt-1 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onFermer} className={boutonSecondaire}>
-            Annuler
+          <span className="titre text-[28px] font-bold text-encre">€</span>
+        </span>
+      </label>
+      <div className="grid grid-cols-4 gap-2">
+        {MONTANTS.map((m) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={valeur === m}
+            onClick={() => setMontant(String(m))}
+            className={`h-11 rounded-[14px] bg-carte text-sm font-semibold ${valeur === m ? 'border-2 border-marque' : 'border border-ligne'}`}
+          >
+            {m} €
           </button>
-          <button type="submit" disabled={envoi || !valide} className={boutonPrincipal}>
-            {envoi ? 'Envoi…' : 'Envoyer la demande'}
-          </button>
-        </div>
-      </form>
-    </Fenetre>
+        ))}
+      </div>
+      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-gris">
+        Motif (facultatif)
+        <input
+          type="text"
+          maxLength={300}
+          placeholder="Ex. : facture imprévue"
+          value={motif}
+          onChange={(e) => setMotif(e.target.value)}
+          className="h-[46px] rounded-[14px] border border-ligne bg-fond! px-3.5 text-[15px] font-normal text-encre"
+        />
+      </label>
+      <p className="-mt-1 text-[13px] text-gris">L'acompte sera déduit de votre prochain salaire.</p>
+      {erreur && (
+        <p role="alert" className="rounded-xl bg-alerte-doux px-3 py-2 text-sm text-alerte-texte">
+          {erreur}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={envoi || !valide}
+        className="h-[52px] rounded-2xl bg-marque text-[15px] font-bold text-sur-marque hover:bg-marque-fonce disabled:opacity-50"
+      >
+        {envoi ? 'Envoi…' : 'Envoyer la demande'}
+      </button>
+    </form>
   )
 }

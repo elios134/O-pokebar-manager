@@ -15,8 +15,6 @@ import { supabase } from '../../lib/supabase'
 import Message, { type TypeMessage } from '../Message'
 import Onglets from '../Onglets'
 
-const fmtJour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
-
 /** Les listes du jour à cocher (chacun coche en son nom ; on peut décocher sa propre coche le jour même). */
 export default function ChecklistsDuJour({ moi, admin }: { moi: string; admin: boolean }) {
   const [aujourdhui] = useState(() => jourLocal(new Date()))
@@ -86,28 +84,43 @@ export default function ChecklistsDuJour({ moi, admin }: { moi: string; admin: b
 
   return (
     <div className="sm:max-w-2xl">
-      <p className="mb-3 text-sm text-gris first-letter:uppercase">{fmtJour.format(new Date(`${aujourdhui}T12:00`))}</p>
       <Onglets
-        large
+        pilules
         onglets={listes.map((l) => {
           const n = dansListe(l.id).length
           const f = faites(l.id)
-          return { id: l.id, texte: `${l.nom} ${n && f === n ? '✓' : `${f}/${n}`}` }
+          return { id: l.id, texte: `${l.nom} ${n && f === n ? '✓' : `${f}/${n}`}`, fait: !!n && f === n }
         })}
         actif={actuelle.id}
         onChoisir={setChoisie}
       />
       <Message message={message} />
-      <div
-        className="mb-3 h-2 overflow-hidden rounded-full bg-ligne"
-        role="progressbar"
-        aria-label={`Avancement ${actuelle.nom}`}
-        aria-valuenow={pourcent}
-        aria-valuemin={0}
-        aria-valuemax={100}
+      <section
+        aria-label="Avancement"
+        className="mb-3 flex items-center gap-3.5 rounded-3xl border border-ligne bg-carte p-4"
       >
-        <div className="h-full bg-ok transition-[width]" style={{ width: `${pourcent}%` }} />
-      </div>
+        <span
+          role="progressbar"
+          aria-label={`Avancement ${actuelle.nom}`}
+          aria-valuenow={pourcent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="flex size-14 shrink-0 items-center justify-center rounded-full"
+          style={{ background: `conic-gradient(var(--c-ok) ${pourcent * 3.6}deg, var(--c-doux) 0)` }}
+        >
+          <span className="flex size-[42px] items-center justify-center rounded-full bg-carte text-[13px] font-bold">
+            {pourcent}%
+          </span>
+        </span>
+        <div>
+          <div className="titre text-lg font-bold">
+            {liste.length - faites(actuelle.id) === 0
+              ? 'Tout est fait'
+              : `Encore ${liste.length - faites(actuelle.id)} tâche${liste.length - faites(actuelle.id) > 1 ? 's' : ''}`}
+          </div>
+          <div className="text-[13px] text-gris">{actuelle.nom}</div>
+        </div>
+      </section>
       {liste.length === 0 ? (
         <p className="text-gris">Cette liste n'a pas encore de tâche.</p>
       ) : (
@@ -118,7 +131,7 @@ export default function ChecklistsDuJour({ moi, admin }: { moi: string; admin: b
             return (
               <li key={t.id}>
                 <label
-                  className={`flex min-h-14 items-center gap-3 rounded-2xl border border-ligne bg-carte px-4 py-2 ${verrouillee ? '' : 'cursor-pointer'}`}
+                  className={`flex min-h-[60px] items-center gap-3 rounded-[20px] border border-ligne bg-carte px-3.5 py-2.5 ${verrouillee ? '' : 'cursor-pointer'}`}
                 >
                   <input
                     type="checkbox"
@@ -128,7 +141,7 @@ export default function ChecklistsDuJour({ moi, admin }: { moi: string; admin: b
                     className="size-6 shrink-0 accent-ok"
                   />
                   <span className="min-w-0">
-                    <span className={`block font-bold ${c ? 'text-gris line-through' : ''}`}>{t.texte}</span>
+                    <span className={`block font-semibold ${c ? 'text-gris line-through' : ''}`}>{t.texte}</span>
                     {c && (
                       <span className="text-xs text-gris">
                         {(c.coche_par && noms[c.coche_par]) || 'Quelqu’un'} · {heureLocale(new Date(c.coche_le))}

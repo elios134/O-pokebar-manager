@@ -7,7 +7,9 @@ import FormulaireEmail from '../components/FormulaireEmail'
 import Gabarit from '../components/Gabarit'
 import { CarteInstallation } from '../components/pwa/Installation'
 import { CarteNotifications } from '../components/pwa/Notifications'
-import { IconeSortie } from '../components/Icones'
+import { IconeCoche, IconeDocument } from '../components/Icones'
+import { initiales } from '../lib/couleurs'
+import { choisirTheme, lireTheme } from '../lib/theme'
 import { supabase } from '../lib/supabase'
 
 export default function MonCompte() {
@@ -17,6 +19,8 @@ export default function MonCompte() {
   const [confirmation, setConfirmation] = useState('')
   const [message, setMessage] = useState<{ type: 'ok' | 'erreur'; texte: string } | null>(null)
   const [envoi, setEnvoi] = useState(false)
+  const [motDePasse, setMotDePasse] = useState(false)
+  const [theme, setTheme] = useState(lireTheme)
 
   useEffect(() => {
     if (!profil?.equipe_id) return
@@ -62,41 +66,90 @@ export default function MonCompte() {
     setMessage({ type: 'ok', texte: 'Mot de passe changé. Utilisez-le à votre prochaine connexion.' })
   }
 
+  const role = profil?.role === 'admin' ? 'Administrateur' : profil?.role === 'cuisine' ? 'Cuisine' : 'Employé'
+
   return (
     <Gabarit titre="Mon compte">
-      <nav aria-label="Raccourcis" className="mb-4 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-        <Link to="/mes-documents" className="flex items-center gap-3 rounded-2xl border border-ligne bg-carte p-4 font-bold text-encre hover:bg-fond">
-          <span className="mr-auto">
-            Mes documents
-            <span className="block text-[13px] font-medium text-gris">Contrat, attestations…</span>
+      <div className="mx-auto flex max-w-xl flex-col gap-3 lg:mx-0">
+        <div className="flex flex-col items-center gap-2 pb-2 text-center">
+          <span className="titre flex size-[72px] items-center justify-center rounded-full bg-marque-doux text-[26px] font-extrabold text-marque-texte">
+            {initiales(profil?.prenom ?? '', profil?.nom ?? '')}
           </span>
-          {nouveaux > 0 && (
-            <span className="rounded-full bg-marque px-2 py-0.5 text-xs font-extrabold text-sur-marque">
-              {nouveaux} nouveau{nouveaux > 1 ? 'x' : ''}
-            </span>
-          )}
-        </Link>
-        <Link to="/taches" className="flex items-center gap-3 rounded-2xl border border-ligne bg-carte p-4 font-bold text-encre hover:bg-fond">
-          <span className="mr-auto">
-            Checklists
-            <span className="block text-[13px] font-medium text-gris">Ouverture, fermeture…</span>
-          </span>
-        </Link>
-      </nav>
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-        <section className="rounded-2xl border border-ligne bg-carte p-5">
-          <h2 className="mb-3 text-lg font-extrabold">Mes informations</h2>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[15px]">
-            <dt className="text-gris">Nom</dt>
-            <dd className="font-semibold">
+          <div>
+            <div className="titre text-2xl font-extrabold">
               {profil?.prenom} {profil?.nom}
-            </dd>
+            </div>
+            <div className="text-sm text-gris">{[equipe && `Équipe ${equipe}`, role].filter(Boolean).join(' · ')}</div>
+          </div>
+        </div>
+
+        <nav
+          aria-label="Raccourcis"
+          className="divide-y divide-ligne overflow-hidden rounded-3xl border border-ligne bg-carte"
+        >
+          <Link
+            to="/mes-documents"
+            className="flex min-h-14 items-center gap-3 px-4 py-2 text-[15px] font-semibold text-encre hover:bg-doux"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-info-doux text-info-texte">
+              <IconeDocument width={18} height={18} />
+            </span>
+            <span className="mr-auto">
+              Mes documents
+              <span className="block text-[13px] font-medium text-gris">Contrat, attestations…</span>
+            </span>
+            {nouveaux > 0 && (
+              <span className="rounded-full bg-marque px-2 py-0.5 text-xs font-bold text-sur-marque">
+                {nouveaux} nouveau{nouveaux > 1 ? 'x' : ''}
+              </span>
+            )}
+          </Link>
+          <Link
+            to="/taches"
+            className="flex min-h-14 items-center gap-3 px-4 py-2 text-[15px] font-semibold text-encre hover:bg-doux"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-ok-doux text-ok-texte">
+              <IconeCoche width={18} height={18} />
+            </span>
+            <span className="mr-auto">
+              Checklists
+              <span className="block text-[13px] font-medium text-gris">Ouverture, fermeture…</span>
+            </span>
+          </Link>
+        </nav>
+
+        <section aria-label="Mes informations" className="rounded-3xl border border-ligne bg-carte p-4">
+          <h2 className="sr-only">Mes informations</h2>
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5 text-sm">
             <dt className="text-gris">Email</dt>
-            <dd className="font-semibold break-all">{profil?.email}</dd>
-            <dt className="text-gris">Rôle</dt>
-            <dd className="font-semibold">{profil?.role === 'admin' ? 'Administrateur' : profil?.role === 'cuisine' ? 'Cuisine' : 'Employé'}</dd>
-            <dt className="text-gris">Équipe</dt>
-            <dd className="font-semibold">{equipe ?? 'Aucune'}</dd>
+            <dd className="text-right font-semibold break-all">{profil?.email}</dd>
+            {profil?.heures_contrat ? (
+              <>
+                <dt className="text-gris">Contrat</dt>
+                <dd className="text-right font-semibold">{profil.heures_contrat} h par semaine</dd>
+              </>
+            ) : null}
+            <dt className="text-gris">Thème</dt>
+            <dd className="flex justify-end">
+              <span role="group" aria-label="Thème" className="flex rounded-xl bg-doux p-[3px]">
+                {(['clair', 'sombre', 'auto'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={theme === t}
+                    onClick={() => {
+                      choisirTheme(t)
+                      setTheme(t)
+                    }}
+                    className={`h-8 rounded-[9px] px-2.5 text-xs capitalize ${
+                      theme === t ? 'bg-carte font-bold text-encre' : 'font-semibold text-gris'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </span>
+            </dd>
           </dl>
           {profil?.role === 'admin' ? (
             <div className="mt-4 border-t border-ligne pt-4">
@@ -113,52 +166,75 @@ export default function MonCompte() {
           ) : (
             <p className="mt-3 text-xs text-gris">Une erreur ? Demandez à votre responsable de la corriger.</p>
           )}
+        </section>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            aria-expanded={motDePasse}
+            onClick={() => setMotDePasse((v) => !v)}
+            className="h-12 rounded-2xl border border-ligne bg-carte text-sm font-semibold hover:bg-doux"
+          >
+            Mot de passe
+          </button>
           <button
             type="button"
             onClick={() => void deconnexion()}
-            className="mt-5 flex h-11 items-center gap-2 rounded-xl border border-ligne-forte px-4 font-semibold hover:bg-fond"
+            className="h-12 rounded-2xl border border-ligne bg-carte text-sm font-semibold text-alerte-texte hover:bg-doux"
           >
-            <IconeSortie />
             Se déconnecter
           </button>
-        </section>
+        </div>
 
-        <form onSubmit={changer} className="flex flex-col gap-4 rounded-2xl border border-ligne bg-carte p-5">
-          <h2 className="text-lg font-extrabold">Changer mon mot de passe</h2>
-          <ChampMotDePasse
-            libelle="Nouveau mot de passe"
-            valeur={mdp}
-            onChange={setMdp}
-            autoComplete="new-password"
-            minLength={8}
-            aide="8 caractères minimum."
-          />
-          <ChampMotDePasse
-            libelle="Confirmer le nouveau mot de passe"
-            valeur={confirmation}
-            onChange={setConfirmation}
-            autoComplete="new-password"
-            minLength={8}
-          />
-          {differents && <p className="-mt-2 text-sm font-semibold text-alerte-texte">Les deux mots de passe ne sont pas identiques.</p>}
-          {message && (
-            <p
-              role={message.type === 'erreur' ? 'alert' : 'status'}
-              className={`rounded-lg px-3 py-2 text-sm ${
-                message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'
-              }`}
-            >
-              {message.texte}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={envoi || mdp.length < 8 || mdp !== confirmation}
-            className={boutonPrincipal}
+        {message && !motDePasse && (
+          <p
+            role={message.type === 'erreur' ? 'alert' : 'status'}
+            className={`rounded-xl px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}
           >
-            {envoi ? 'Enregistrement…' : 'Changer le mot de passe'}
-          </button>
-        </form>
+            {message.texte}
+          </p>
+        )}
+
+        {motDePasse && (
+          <form onSubmit={changer} className="flex flex-col gap-4 rounded-3xl border border-ligne bg-carte p-5">
+            <h2 className="text-lg font-bold">Changer mon mot de passe</h2>
+            <ChampMotDePasse
+              libelle="Nouveau mot de passe"
+              valeur={mdp}
+              onChange={setMdp}
+              autoComplete="new-password"
+              minLength={8}
+              aide="8 caractères minimum."
+            />
+            <ChampMotDePasse
+              libelle="Confirmer le nouveau mot de passe"
+              valeur={confirmation}
+              onChange={setConfirmation}
+              autoComplete="new-password"
+              minLength={8}
+            />
+            {differents && (
+              <p className="-mt-2 text-sm font-semibold text-alerte-texte">
+                Les deux mots de passe ne sont pas identiques.
+              </p>
+            )}
+            {message && (
+              <p
+                role={message.type === 'erreur' ? 'alert' : 'status'}
+                className={`rounded-xl px-3 py-2 text-sm ${message.type === 'erreur' ? 'bg-alerte-doux text-alerte-texte' : 'bg-ok-doux text-ok-texte'}`}
+              >
+                {message.texte}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={envoi || mdp.length < 8 || mdp !== confirmation}
+              className={boutonPrincipal}
+            >
+              {envoi ? 'Enregistrement…' : 'Changer le mot de passe'}
+            </button>
+          </form>
+        )}
 
         <CarteNotifications />
         <CarteInstallation />

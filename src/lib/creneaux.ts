@@ -23,17 +23,12 @@ export interface ModeleHoraire {
 
 export const CHAMPS_MODELE = 'id, nom, code, couleur, creneaux, ordre'
 
-/** Couleurs des horaires types : fond clair, texte foncé et liseré. */
-export const COULEURS_MODELES = [
-  { fond: '#FCE9C8', texte: '#6B4100', lisere: '#F2D49A' },
-  { fond: '#DCEBFB', texte: '#1D4E89', lisere: '#B9D5F5' },
-  { fond: '#E6E0F8', texte: '#47367F', lisere: '#CDC2F0' },
-  { fond: '#DDF5E6', texte: '#145C32', lisere: '#B5E6C6' },
-  { fond: '#FDECEA', texte: '#9A3129', lisere: '#F6C9C4' },
-  { fond: '#D9F1FB', texte: '#0B5068', lisere: '#A9DCF0' },
-  { fond: '#FDE2EC', texte: '#8C1D4A', lisere: '#F5BCD1' },
-  { fond: '#E4F4D0', texte: '#3B5A12', lisere: '#C6E3A1' },
-]
+/** Couleurs des horaires types : fond, texte et liseré (définis dans index.css, clair et sombre). */
+export const COULEURS_MODELES = Array.from({ length: 8 }, (_, i) => ({
+  fond: `var(--m${i}-fond)`,
+  texte: `var(--m${i}-texte)`,
+  lisere: `var(--m${i}-lisere)`,
+}))
 
 /** Lit les créneaux d'un horaire type venant de la base (champs absents = pas de pause). */
 export function normaliserCreneaux(brut: unknown): Creneau[] {

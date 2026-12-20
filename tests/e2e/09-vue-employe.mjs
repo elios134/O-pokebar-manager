@@ -91,7 +91,7 @@ db.conges.push({ id: 'cL', employe_id: 'L', debut: jl(jourConge), fin: jl(jourCo
   await page.getByRole('button', { name: 'Gomme' }).click()
   await page.getByRole('columnheader').getByRole('button', { name: 'Dim' }).click()
   await page.getByRole('button', { name: 'Gomme' }).click()
-  verif('colonne Dim : tous les dimanches vidés', (await caseDu(page, 'Léa Martin', dimanches[0]).innerText()).trim().endsWith('+'))
+  verif('colonne Dim : tous les dimanches vidés', (await caseDu(page, 'Léa Martin', dimanches[0]).innerText()).trim().endsWith('repos'))
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await page.getByText(/Planning enregistré/).waitFor()
   verif('enregistré : chaque lundi du mois à 10:00', lundis.every((d) => { const h = horairesDu(db, 'L', d); return h.length === 1 && heure(h[0].debut) === 10 }))

@@ -74,6 +74,17 @@ export function formatPeriode(debut: string, fin: string) {
   return `${fmtCourt.format(dateDuJour(debut))} → ${fmtCourtAnnee.format(dateDuJour(fin))}`
 }
 
+const fmtJourMoisCourt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+
+/** « du 28 au 30 déc. », « le 28 déc. », « du 30 déc. au 2 janv. » */
+export function periodeCourte(debut: string, fin: string) {
+  const [d, f] = [dateDuJour(debut), dateDuJour(fin)]
+  if (debut === fin) return `le ${fmtJourMoisCourt.format(d)}`
+  if (d.getMonth() === f.getMonth() && d.getFullYear() === f.getFullYear())
+    return `du ${d.getDate()} au ${fmtJourMoisCourt.format(f)}`
+  return `du ${fmtJourMoisCourt.format(d)} au ${fmtJourMoisCourt.format(f)}`
+}
+
 /** Jour suivant au format "2026-11-03" (utile pour les événements « journée entière ») */
 export function jourSuivant(jour: string) {
   const d = dateDuJour(jour)

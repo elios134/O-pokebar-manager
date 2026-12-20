@@ -16,6 +16,7 @@ import {
   heureLocale,
   jourLocal,
   jourSuivant,
+  periodeCourte,
   textePause,
 } from '../lib/dates'
 import { garder, relire, texteQuand } from '../lib/horsLigne'
@@ -47,14 +48,6 @@ const plus = (d: Date, jours: number) => {
   r.setDate(r.getDate() + jours)
   return r
 }
-/** « du 28 au 30 déc. », « le 28 déc. », « du 30 déc. au 2 janv. » */
-function periode(debut: string, fin: string) {
-  const [d, f] = [new Date(`${debut}T12:00`), new Date(`${fin}T12:00`)]
-  if (debut === fin) return `le ${fmtDateCourte.format(d)}`
-  if (d.getMonth() === f.getMonth()) return `du ${d.getDate()} au ${fmtDateCourte.format(f)}`
-  return `du ${fmtDateCourte.format(d)} au ${fmtDateCourte.format(f)}`
-}
-
 /** « 9h », « 18h30 » */
 const heureCourte = (iso: string) => heureLocale(new Date(iso)).replace(':00', 'h').replace(':', 'h').replace(/^0/, '')
 
@@ -479,7 +472,7 @@ export default function MonPlanning() {
             </span>
             <span className="mr-auto min-w-0">
               <span className="block text-sm font-semibold">
-                {conge ? `Congé ${periode(conge.debut, conge.fin)}` : 'Aucun congé prévu'}
+                {conge ? `Congé ${periodeCourte(conge.debut, conge.fin)}` : 'Aucun congé prévu'}
               </span>
               <span className="block text-xs text-gris">
                 {conge ? (conge.statut === 'accepte' ? 'Accepté' : 'En attente de réponse') : 'Demander un congé'}
