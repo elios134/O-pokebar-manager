@@ -24,6 +24,7 @@ import { garder, relire, texteQuand } from '../lib/horsLigne'
 import { arretEnConge, estArret, type ArretMaladie } from '../lib/rh'
 import { supabase } from '../lib/supabase'
 import { CHAMPS_CONGE, CHAMPS_HORAIRE, type Conge, type Horaire } from '../lib/types'
+import { useRetourGoogle } from '../lib/retourGoogle'
 
 /** Planning gardé sur l'appareil pour l'afficher sans réseau. */
 interface PlanningGarde {
@@ -155,7 +156,8 @@ export default function MonPlanning() {
   const [garde, setGarde] = useState<number | null>(null)
   const [detail, setDetail] = useState<string | null>(null)
   const [equipe, setEquipe] = useState(false)
-  const [agenda, setAgenda] = useState(false)
+  const retourGoogle = useRetourGoogle()
+  const [agenda, setAgenda] = useState(!!retourGoogle)
   const [vue, setVue] = useState<Vue>(lireVue)
   const choisirVue = (v: Vue) => {
     setVue(v)
@@ -477,7 +479,7 @@ export default function MonPlanning() {
         />
       )}
       {equipe && <FenetreEquipeDuJour onFermer={() => setEquipe(false)} />}
-      {agenda && <FenetreAgenda onFermer={() => setAgenda(false)} />}
+      {agenda && <FenetreAgenda onFermer={() => setAgenda(false)} retourGoogle={retourGoogle} />}
     </Gabarit>
   )
 }

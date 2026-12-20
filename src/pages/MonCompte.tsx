@@ -12,6 +12,7 @@ import { IconeCalendrier, IconeCoche, IconeDocument } from '../components/Icones
 import { initiales } from '../lib/couleurs'
 import { choisirTheme, lireTheme } from '../lib/theme'
 import { supabase } from '../lib/supabase'
+import { useRetourGoogle } from '../lib/retourGoogle'
 
 export default function MonCompte() {
   const { profil, deconnexion } = useAuth()
@@ -22,7 +23,8 @@ export default function MonCompte() {
   const [envoi, setEnvoi] = useState(false)
   const [motDePasse, setMotDePasse] = useState(false)
   const [theme, setTheme] = useState(lireTheme)
-  const [agenda, setAgenda] = useState(false)
+  const retourGoogle = useRetourGoogle()
+  const [agenda, setAgenda] = useState(!!retourGoogle)
 
   useEffect(() => {
     if (!profil?.equipe_id) return
@@ -132,7 +134,7 @@ export default function MonCompte() {
             </span>
           </button>
         </nav>
-        {agenda && <FenetreAgenda onFermer={() => setAgenda(false)} />}
+        {agenda && <FenetreAgenda onFermer={() => setAgenda(false)} retourGoogle={retourGoogle} />}
 
         <section aria-label="Mes informations" className="rounded-3xl border border-ligne bg-carte p-4">
           <h2 className="sr-only">Mes informations</h2>

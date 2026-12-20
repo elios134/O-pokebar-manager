@@ -614,12 +614,54 @@ select test.verifier((select count(*) = 0 and not public.agenda_lien_valide((sel
   'agenda : l''ancien lien ne marche plus');
 reset role;
 
+-- ---------- Google Agenda ----------
+insert into public.google_agenda (employe_id, refresh_token, agenda_id, email, demande_le, synchro_le)
+values ('00000000-0000-0000-0000-000000000001', 'jeton-google', 'agenda@group', 'lea@gmail.com', now() - interval '1 hour', now() - interval '1 hour');
+set role authenticated;
+select test.connecte('00000000-0000-0000-0000-000000000001');
+select test.verifier((select connecte and email = 'lea@gmail.com' from public.mon_google_agenda()), 'google : Léa voit qu''elle est connectée');
+select test.refuse('select * from public.google_agenda', 'google : on ne lit pas les jetons Google');
+select test.refuse('select * from public.google_agenda_etats', 'google : on ne lit pas les connexions en cours');
+select test.refuse('select public.cle_google_agenda()', 'google : un connecté ne lit pas la clé partagée');
+reset role;
+set role authenticated;
+select test.connecte('00000000-0000-0000-0000-000000000002');
+select test.verifier((select count(*) = 0 from public.mon_google_agenda()), 'google : Karim ne voit pas la connexion de Léa');
+reset role;
+set role anon;
+select test.connecte(null);
+select test.refuse('select * from public.mon_google_agenda()', 'google : un visiteur n''a rien');
+reset role;
+-- Un horaire de Léa change : son agenda est à mettre à jour, et la base réveille la fonction serveur.
+insert into vault.decrypted_secrets values ('google_agenda_url', 'https://exemple.test/google-agenda'), ('google_agenda_cle', 'cle-test');
+create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds integer default 5000)
+returns bigint language sql as $$
+  insert into net.appels values (url, headers, body);
+  select 1::bigint;
+$$;
+delete from net.appels;
+select prive.google_agenda_pousser();
+select test.verifier((select count(*) = 0 from net.appels), 'google : rien à faire, pas d''appel');
+update public.shifts set note = 'changé' where id = (select id from public.shifts where employe_id = '00000000-0000-0000-0000-000000000001' limit 1);
+select test.verifier((select demande_le > synchro_le from public.google_agenda), 'google : un horaire modifié demande une mise à jour');
+select prive.google_agenda_pousser();
+select test.verifier((select count(*) = 1 and bool_and(headers ->> 'x-cle-agenda' = 'cle-test' and body ->> 'action' = 'synchro') from net.appels),
+  'google : la base réveille la fonction serveur avec la clé');
+update public.google_agenda set synchro_le = now();
+delete from public.shifts where id = (select id from public.shifts where employe_id = '00000000-0000-0000-0000-000000000001' limit 1);
+select test.verifier((select demande_le >= synchro_le from public.google_agenda), 'google : un horaire supprimé demande aussi une mise à jour');
+set role service_role;
+select test.verifier((select public.cle_google_agenda() = 'cle-test'), 'google : la fonction serveur lit la clé partagée');
+reset role;
+
 -- ---------- Suppression d'un compte ----------
 delete from auth.users where id = '00000000-0000-0000-0000-000000000001';
 select test.verifier((select count(*) = 0 from public.profiles where id = '00000000-0000-0000-0000-000000000001')
   and (select count(*) = 0 from public.shifts where employe_id = '00000000-0000-0000-0000-000000000001')
   and (select count(*) = 0 from public.conges where employe_id = '00000000-0000-0000-0000-000000000001'),
   'supprimer un compte efface son profil, ses horaires et ses congés');
+select test.verifier((select count(*) = 0 from public.google_agenda where employe_id = '00000000-0000-0000-0000-000000000001'),
+  'supprimer un compte efface sa connexion Google');
 
 \o
 \echo 'Tous les tests de la base sont passés.'

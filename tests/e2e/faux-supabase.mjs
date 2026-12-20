@@ -161,6 +161,21 @@ export async function brancher(page, db) {
     }
     const uid = quiAppelle(req)
 
+    if (url.pathname === '/functions/v1/google-agenda') {
+      if (m === 'OPTIONS') return route.fulfill({ status: 200, body: 'ok' })
+      const corps = req.postDataJSON(); db.appelsGoogle = [...(db.appelsGoogle ?? []), corps]
+      db.google = db.google ?? {}
+      if (corps.action === 'connecter') {
+        // Imite l'aller-retour par la page Google : connecté, puis retour vers l'app.
+        db.google[uid] = { connecte: true, email: 'lea@gmail.com', synchro_le: new Date().toISOString(), erreur: null }
+        const retour = new URL(corps.retour)
+        return route.fulfill({ json: { url: `${retour.origin}${retour.pathname}?agenda-google=ok` } })
+      }
+      if (!db.google[uid]) return route.fulfill({ status: 404, json: { erreur: 'Google Agenda n’est pas connecté.' } })
+      if (corps.action === 'actualiser') return route.fulfill({ json: { ok: true, erreur: null } })
+      if (corps.action === 'deconnecter') { delete db.google[uid]; return route.fulfill({ json: { ok: true } }) }
+      return route.fulfill({ status: 400, json: { erreur: 'Action inconnue.' } })
+    }
     if (url.pathname === '/functions/v1/gerer-employe') {
       if (m === 'OPTIONS') return route.fulfill({ status: 200, body: 'ok' })
       const corps = req.postDataJSON(); db.appelsFonction.push(corps)
@@ -237,6 +252,7 @@ export async function brancher(page, db) {
         if (a.p_nouveau || !db.agenda_liens[uid]) db.agenda_liens[uid] = Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('')
         return route.fulfill({ json: db.agenda_liens[uid] })
       }
+      if (nom === 'mon_google_agenda') return route.fulfill({ json: db.google?.[uid] ? [db.google[uid]] : [] })
       if (nom === 'soldes_conges') return route.fulfill({ json: soldes(db, uid) })
       if (nom === 'noms_equipe') return route.fulfill({ json: moi?.actif ? db.profiles.map(({ id, prenom, nom: n }) => ({ id, prenom, nom: n })) : [] })
       if (nom === 'document_vu') {
