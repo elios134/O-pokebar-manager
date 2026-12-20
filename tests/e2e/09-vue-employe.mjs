@@ -52,7 +52,9 @@ db.conges.push({ id: 'cL', employe_id: 'L', debut: jl(jourConge), fin: jl(jourCo
   await page.locator('tbody th[scope="row"]').getByRole('button', { name: /Léa Martin/ }).click()
   await page.waitForURL(/vue=employe/)
   await caseDu(page, 'Léa Martin', lundi).waitFor()
-  verif('clic sur le nom → vue par employé de Léa', page.url().includes('employe=L') && (await page.getByLabel('Employé', { exact: true }).inputValue()) === 'L')
+  // Le choix de l'employé se remplit juste après le chargement : on attend qu'il vaille « L ».
+  const choixL = await page.waitForFunction(() => [...document.querySelectorAll('label')].some((l) => l.textContent.trim() === 'Employé' && l.control?.value === 'L'), null, { timeout: 5000 }).then(() => true, () => false)
+  verif('clic sur le nom → vue par employé de Léa', page.url().includes('employe=L') && choixL)
   verif('« Par employé » actif', (await page.getByRole('button', { name: 'Par employé' }).getAttribute('aria-pressed')) === 'true')
   verif('mois affiché par défaut', (await page.getByRole('button', { name: 'Mois', exact: true }).getAttribute('aria-pressed')) === 'true')
   verif('contrat affiché', (await page.getByText('Contrat 35 h / sem.').count()) === 1)
