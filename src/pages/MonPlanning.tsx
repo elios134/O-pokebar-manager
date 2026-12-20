@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CarteChecklists from '../components/checklists/CarteChecklists'
+import FenetreAgenda from '../components/FenetreAgenda'
 import FenetreEquipeDuJour from '../components/FenetreEquipeDuJour'
 import FenetreJour from '../components/FenetreJour'
 import Gabarit from '../components/Gabarit'
 import { IconeSoleil } from '../components/Icones'
 import { BandeauNotifications } from '../components/pwa/Notifications'
 import { useAuth } from '../auth/AuthContext'
-import { couleurDe, initiales } from '../lib/couleurs'
 import {
   debutSemaine,
   dureeHeures,
@@ -28,12 +28,6 @@ import { CHAMPS_CONGE, CHAMPS_HORAIRE, type Conge, type Horaire } from '../lib/t
 interface PlanningGarde {
   horaires: Horaire[]
   conges: Conge[]
-}
-
-interface Present {
-  employe_id: string
-  prenom: string
-  nom: string
 }
 
 const LETTRES = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
@@ -126,12 +120,12 @@ export default function MonPlanning() {
   const [semaine, setSemaine] = useState<{ lundi: string; horaires: Horaire[]; conges: Conge[] } | null>(null)
   const [prochain, setProchain] = useState<Horaire | null | undefined>(undefined)
   const [conge, setConge] = useState<Conge | null | undefined>(undefined)
-  const [presents, setPresents] = useState<Present[] | 'repos' | null | undefined>(undefined)
   const [erreur, setErreur] = useState<string | null>(null)
   // Date des données gardées quand on les affiche faute de réseau.
   const [garde, setGarde] = useState<number | null>(null)
   const [detail, setDetail] = useState<string | null>(null)
   const [equipe, setEquipe] = useState(false)
+  const [agenda, setAgenda] = useState(false)
 
   // La semaine affichée.
   useEffect(() => {
@@ -176,31 +170,6 @@ export default function MonPlanning() {
       .order('debut')
       .limit(1)
       .then(({ data, error }) => setConge(error ? null : (((data ?? []) as Conge[])[0] ?? null)))
-  }, [profil])
-
-  // Qui de mon équipe travaille aujourd'hui (seulement si je travaille aujourd'hui).
-  useEffect(() => {
-    if (!profil?.equipe_id || !navigator.onLine) return
-    let annule = false
-    void (async () => {
-      const debut = new Date(`${jourLocal(new Date())}T00:00`)
-      const { count, error } = await supabase
-        .from('shifts')
-        .select('id', { count: 'exact', head: true })
-        .eq('employe_id', profil.id)
-        .gte('debut', debut.toISOString())
-        .lt('debut', plus(debut, 1).toISOString())
-      if (annule) return
-      if (error) return setPresents(null)
-      if (!count) return setPresents('repos')
-      const r = await supabase.rpc('equipe_du_jour', { p_jour: jourLocal(new Date()) })
-      if (annule) return
-      const liste = (r.data ?? []) as Present[]
-      setPresents(r.error ? null : liste.filter((p, i) => liste.findIndex((x) => x.employe_id === p.employe_id) === i))
-    })()
-    return () => {
-      annule = true
-    }
   }, [profil])
 
   const jours = Array.from({ length: 7 }, (_, i) => {
@@ -282,13 +251,22 @@ export default function MonPlanning() {
             ) : (
               <div className="titre text-2xl font-bold">{prochain === null ? 'Aucun service prévu' : '…'}</div>
             )}
-            <button
-              type="button"
-              onClick={() => setEquipe(true)}
-              className="h-11 rounded-xl bg-carte text-sm font-semibold text-encre hover:bg-doux"
-            >
-              Voir l'équipe du jour
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setEquipe(true)}
+                className="h-11 rounded-[14px] bg-carte text-sm font-semibold text-encre hover:bg-doux"
+              >
+                Voir l'équipe
+              </button>
+              <button
+                type="button"
+                onClick={() => setAgenda(true)}
+                className="h-11 rounded-[14px] bg-black/15 text-sm font-semibold hover:bg-black/25"
+              >
+                Ajouter à l'agenda
+              </button>
+            </div>
           </section>
 
           {/* Semaine */}
@@ -427,43 +405,7 @@ export default function MonPlanning() {
         </div>
 
         <div className="flex flex-col gap-3 lg:gap-4">
-          <div className="grid grid-cols-2 gap-3">
-            {/* Équipe du jour */}
-            <button
-              type="button"
-              onClick={() => setEquipe(true)}
-              aria-label="Équipe du jour"
-              className={`${carte} flex flex-col gap-2.5 p-4 text-left hover:bg-doux`}
-            >
-              <span className="text-[13px] text-gris">Équipe du jour</span>
-              {Array.isArray(presents) && presents.length > 0 && (
-                <span className="flex">
-                  {presents.slice(0, 4).map((p, i) => {
-                    const coul = couleurDe(i)
-                    return (
-                      <span
-                        key={p.employe_id}
-                        className={`flex size-[34px] items-center justify-center rounded-full border-2 border-carte text-xs font-bold ${i ? '-ml-2.5' : ''}`}
-                        style={{ background: coul.fond, color: coul.texte }}
-                      >
-                        {initiales(p.prenom, p.nom)}
-                      </span>
-                    )
-                  })}
-                </span>
-              )}
-              <span className="titre text-lg font-bold">
-                {!profil?.equipe_id
-                  ? 'Aucune équipe'
-                  : presents === 'repos'
-                    ? 'Repos aujourd’hui'
-                    : Array.isArray(presents)
-                      ? `${presents.length} personne${presents.length > 1 ? 's' : ''}`
-                      : '…'}
-              </span>
-            </button>
-            <CarteChecklists />
-          </div>
+          <CarteChecklists />
 
           {/* Congé */}
           <Link to="/mes-conges" className={`${carte} flex items-center gap-3 px-4 py-3.5 hover:bg-doux`}>
@@ -506,6 +448,7 @@ export default function MonPlanning() {
         />
       )}
       {equipe && <FenetreEquipeDuJour onFermer={() => setEquipe(false)} />}
+      {agenda && <FenetreAgenda onFermer={() => setAgenda(false)} />}
     </Gabarit>
   )
 }

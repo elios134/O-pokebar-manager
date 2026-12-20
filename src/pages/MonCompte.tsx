@@ -7,7 +7,8 @@ import FormulaireEmail from '../components/FormulaireEmail'
 import Gabarit from '../components/Gabarit'
 import { CarteInstallation } from '../components/pwa/Installation'
 import { CarteNotifications } from '../components/pwa/Notifications'
-import { IconeCoche, IconeDocument } from '../components/Icones'
+import FenetreAgenda from '../components/FenetreAgenda'
+import { IconeCalendrier, IconeCoche, IconeDocument } from '../components/Icones'
 import { initiales } from '../lib/couleurs'
 import { choisirTheme, lireTheme } from '../lib/theme'
 import { supabase } from '../lib/supabase'
@@ -21,6 +22,7 @@ export default function MonCompte() {
   const [envoi, setEnvoi] = useState(false)
   const [motDePasse, setMotDePasse] = useState(false)
   const [theme, setTheme] = useState(lireTheme)
+  const [agenda, setAgenda] = useState(false)
 
   useEffect(() => {
     if (!profil?.equipe_id) return
@@ -116,7 +118,21 @@ export default function MonCompte() {
               <span className="block text-[13px] font-medium text-gris">Ouverture, fermeture…</span>
             </span>
           </Link>
+          <button
+            type="button"
+            onClick={() => setAgenda(true)}
+            className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left text-[15px] font-semibold text-encre hover:bg-doux"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-marque-doux text-marque-texte">
+              <IconeCalendrier width={18} height={18} />
+            </span>
+            <span className="mr-auto">
+              Ajouter à mon agenda
+              <span className="block text-[13px] font-medium text-gris">Mes horaires dans mon téléphone</span>
+            </span>
+          </button>
         </nav>
+        {agenda && <FenetreAgenda onFermer={() => setAgenda(false)} />}
 
         <section aria-label="Mes informations" className="rounded-3xl border border-ligne bg-carte p-4">
           <h2 className="sr-only">Mes informations</h2>

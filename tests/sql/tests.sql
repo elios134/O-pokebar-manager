@@ -5,7 +5,7 @@ set client_min_messages = warning;
 
 -- ---------- Outils de test ----------
 create schema test;
-grant usage on schema test to authenticated, anon;
+grant usage on schema test to authenticated, anon, service_role;
 
 create function test.verifier(ok boolean, quoi text) returns void language plpgsql as $$
 begin
@@ -35,7 +35,7 @@ begin
   perform set_config('request.jwt.claim.sub', coalesce(qui::text, ''), false);
 end $$;
 
-grant execute on all functions in schema test to authenticated, anon;
+grant execute on all functions in schema test to authenticated, anon, service_role;
 set client_min_messages = notice;
 
 -- ---------- Données ----------
@@ -579,6 +579,39 @@ select test.connecte('00000000-0000-0000-0000-000000000002');
 select test.verifier((select count(*) = 0 from public.shifts), 'un compte désactivé ne voit plus ses horaires');
 select test.refuse($$insert into public.conges (employe_id, debut, fin)
   values ('00000000-0000-0000-0000-000000000002', current_date + 1, current_date + 1)$$, 'un compte désactivé ne demande pas de congé');
+reset role;
+
+-- ---------- Abonnement agenda ----------
+set role authenticated;
+select test.connecte('00000000-0000-0000-0000-000000000001');
+create temp table lien_test as select public.mon_lien_agenda() as j;
+select test.verifier((select length(j) = 64 from lien_test), 'agenda : Léa obtient un lien secret');
+select test.verifier((select public.mon_lien_agenda() = j from lien_test), 'agenda : le lien reste le même tant qu''on ne le change pas');
+select test.refuse('select * from public.agenda_liens', 'agenda : on ne lit pas les liens directement');
+select test.refuse($$select * from public.agenda_horaires('x')$$, 'agenda : un connecté n''appelle pas la lecture par lien');
+grant select on lien_test to anon, service_role;
+reset role;
+set role anon;
+select test.connecte(null);
+select test.refuse($$select * from public.agenda_horaires((select j from lien_test))$$, 'agenda : un visiteur n''appelle pas la lecture par lien');
+reset role;
+set role service_role;
+select test.verifier((select count(*) > 0 from public.agenda_horaires((select j from lien_test))),
+  'agenda : le lien donne les horaires de Léa');
+select test.verifier((select count(*) = 0 from public.agenda_horaires(repeat('0', 64))), 'agenda : un faux lien ne donne rien');
+select test.verifier((select public.agenda_lien_valide(j) and not public.agenda_lien_valide(repeat('0', 64)) from lien_test),
+  'agenda : on sait si un lien existe');
+reset role;
+set role anon;
+select test.refuse('select public.mon_lien_agenda()', 'agenda : un visiteur n''a pas de lien');
+reset role;
+set role authenticated;
+select test.connecte('00000000-0000-0000-0000-000000000001');
+select test.verifier((select public.mon_lien_agenda(true) <> j from lien_test), 'agenda : changer de lien en donne un nouveau');
+reset role;
+set role service_role;
+select test.verifier((select count(*) = 0 and not public.agenda_lien_valide((select j from lien_test)) from public.agenda_horaires((select j from lien_test))),
+  'agenda : l''ancien lien ne marche plus');
 reset role;
 
 -- ---------- Suppression d'un compte ----------

@@ -231,6 +231,12 @@ export async function brancher(page, db) {
           .map((x) => { const p = membres.find((q) => q.id === x.employe_id); return { employe_id: p.id, prenom: p.prenom, nom: p.nom, debut: x.debut, fin: x.fin } })
         return route.fulfill({ json: lignes })
       }
+      if (nom === 'mon_lien_agenda') {
+        if (!moi?.actif) return route.fulfill({ status: 403, json: { code: '42501', message: 'Compte inactif' } })
+        db.agenda_liens = db.agenda_liens ?? {}
+        if (a.p_nouveau || !db.agenda_liens[uid]) db.agenda_liens[uid] = Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('')
+        return route.fulfill({ json: db.agenda_liens[uid] })
+      }
       if (nom === 'soldes_conges') return route.fulfill({ json: soldes(db, uid) })
       if (nom === 'noms_equipe') return route.fulfill({ json: moi?.actif ? db.profiles.map(({ id, prenom, nom: n }) => ({ id, prenom, nom: n })) : [] })
       if (nom === 'document_vu') {

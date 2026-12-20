@@ -29,7 +29,7 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
 {
   const { ctx, page } = await ouvrir(db, TEL)
   await connecter(page, 'lea@x.fr'); await page.waitForURL('**/mon-planning')
-  await page.getByRole('button', { name: "Voir l'équipe du jour" }).click()
+  await page.getByRole('button', { name: "Voir l'équipe", exact: true }).click()
   const f = page.getByRole('dialog', { name: 'Équipe Salle' })
   const liste = f.getByRole('list', { name: "Équipe du jour : Aujourd'hui" })
   await liste.waitFor()
@@ -47,7 +47,7 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
 {
   const { ctx, page } = await ouvrir(db, TEL)
   await connecter(page, 'chef@x.fr'); await page.waitForURL('**/mon-planning')
-  await page.getByRole('button', { name: "Voir l'équipe du jour" }).click()
+  await page.getByRole('button', { name: "Voir l'équipe", exact: true }).click()
   const liste = page.getByRole('dialog', { name: 'Équipe Cuisine' }).getByRole('list')
   await liste.waitFor()
   const texte = await liste.innerText()
@@ -58,7 +58,7 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
 {
   const { ctx, page } = await ouvrir(db, TEL)
   await connecter(page, 'karim@x.fr'); await page.waitForURL('**/mon-planning')
-  await page.getByRole('button', { name: "Voir l'équipe du jour" }).click()
+  await page.getByRole('button', { name: "Voir l'équipe", exact: true }).click()
   const f = page.getByRole('dialog', { name: 'Équipe Salle' })
   await f.getByRole('tab', { name: 'Demain' }).click()
   const liste = f.getByRole('list', { name: 'Équipe du jour : Demain' })
@@ -70,8 +70,32 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
   db.profiles.find((p) => p.id === 'K').equipe_id = null
   const { ctx, page } = await ouvrir(db, TEL)
   await connecter(page, 'karim@x.fr'); await page.waitForURL('**/mon-planning')
-  await page.getByRole('button', { name: "Voir l'équipe du jour" }).click()
+  await page.getByRole('button', { name: "Voir l'équipe", exact: true }).click()
   verif('sans équipe : message pour demander une équipe', await page.getByText("Vous n'êtes dans aucune équipe").waitFor({ timeout: 3000 }).then(() => true, () => false))
+  await ctx.close()
+}
+
+// ---------- Ajouter à l'agenda ----------
+{
+  const { ctx, page } = await ouvrir(db, TEL)
+  await connecter(page, 'lea@x.fr'); await page.waitForURL('**/mon-planning')
+  verif('accueil : plus de carte « Équipe du jour »', (await page.getByRole('button', { name: 'Équipe du jour', exact: true }).count()) === 0)
+  await page.getByRole('button', { name: "Ajouter à l'agenda" }).click()
+  const f = page.getByRole('dialog', { name: 'Ajouter à mon agenda' })
+  const iphone = f.getByRole('link', { name: 'iPhone ou iPad' })
+  await iphone.waitFor()
+  const lien1 = await iphone.getAttribute('href')
+  verif('agenda : lien d’abonnement webcal avec le jeton', /^webcal:\/\/faux-supabase\.test\/functions\/v1\/agenda\?jeton=[0-9a-f]{64}$/.test(lien1) && lien1.endsWith(db.agenda_liens.L))
+  const google = await f.getByRole('link', { name: /Google Agenda/ }).getAttribute('href')
+  verif('agenda : lien Google Agenda', google === `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(lien1)}`)
+  page.once('dialog', (d) => d.accept())
+  await f.getByRole('button', { name: 'changez-le' }).click()
+  await f.getByText('Nouveau lien prêt').waitFor()
+  verif('agenda : changer de lien en donne un nouveau', (await iphone.getAttribute('href')) !== lien1)
+  await page.keyboard.press('Escape')
+  await page.goto(B + '/mon-compte')
+  await page.getByRole('button', { name: /Ajouter à mon agenda/ }).click()
+  verif('mon compte : bouton « Ajouter à mon agenda »', await page.getByRole('dialog', { name: 'Ajouter à mon agenda' }).getByRole('link', { name: 'iPhone ou iPad' }).waitFor({ timeout: 3000 }).then(() => true, () => false))
   await ctx.close()
 }
 

@@ -67,7 +67,7 @@ async function connecter(page, email) {
 {
   const { ctx, page } = await ouvrir({ width: 390, height: 844 })
   await connecter(page, 'lea@x.fr'); await page.waitForURL('**/mon-planning')
-  await page.getByRole('button', { name: "Voir l'équipe du jour" }).waitFor()
+  await page.getByRole('button', { name: "Voir l'équipe", exact: true }).waitFor()
   verif('employé : plus de bouton « Exporter en PDF »', (await page.getByRole('button', { name: 'Exporter en PDF' }).count()) === 0)
   await page.goto(B + '/impression'); await page.waitForURL('**/mon-planning')
   verif('employé : la page d’export renvoie vers son planning', page.url().endsWith('/mon-planning'))
