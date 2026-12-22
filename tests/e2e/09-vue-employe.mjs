@@ -47,7 +47,7 @@ db.conges.push({ id: 'cL', employe_id: 'L', debut: jl(jourConge), fin: jl(jourCo
   verif('contrat de Léa enregistré (35 h)', db.profiles.find((p) => p.id === 'L').heures_contrat === 35)
 
   // Depuis la grille de l'équipe, clic sur le nom de Léa
-  await page.locator('header nav').getByRole('link', { name: 'Planning' }).click(); await page.waitForURL('**/admin/planning')
+  await page.locator('header nav').getByRole('link', { name: 'Planning', exact: true }).click(); await page.waitForURL('**/admin/planning')
   await page.locator('tbody th[scope="row"]').first().waitFor()
   await page.locator('tbody th[scope="row"]').getByRole('button', { name: /Léa Martin/ }).click()
   await page.waitForURL(/vue=employe/)

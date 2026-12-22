@@ -8,7 +8,7 @@ import Gabarit from '../components/Gabarit'
 import { CarteInstallation } from '../components/pwa/Installation'
 import { CarteNotifications } from '../components/pwa/Notifications'
 import FenetreAgenda from '../components/FenetreAgenda'
-import { IconeCalendrier, IconeCoche, IconeDocument } from '../components/Icones'
+import { IconeCalendrier, IconeCoche, IconeDocument, IconeEuro, IconeSoleil } from '../components/Icones'
 import { initiales } from '../lib/couleurs'
 import { choisirTheme, lireTheme } from '../lib/theme'
 import { supabase } from '../lib/supabase'
@@ -91,6 +91,46 @@ export default function MonCompte() {
           aria-label="Raccourcis"
           className="divide-y divide-ligne overflow-hidden rounded-3xl border border-ligne bg-carte"
         >
+          {profil?.role === 'admin' &&
+            (
+              [
+                [
+                  '/mon-planning',
+                  'Mon planning',
+                  'Mes horaires de la semaine et du mois',
+                  IconeCalendrier,
+                  'bg-marque-doux text-marque-texte',
+                ],
+                [
+                  '/mes-conges',
+                  'Mes congés',
+                  'Demander un congé pour moi',
+                  IconeSoleil,
+                  'bg-attention-doux text-attention-texte',
+                ],
+                [
+                  '/mes-acomptes',
+                  'Mes acomptes',
+                  'Demander un acompte pour moi',
+                  IconeEuro,
+                  'bg-ok-doux text-ok-texte',
+                ],
+              ] as const
+            ).map(([vers, texte, detail, Icone, couleur]) => (
+              <Link
+                key={vers}
+                to={vers}
+                className="flex min-h-14 items-center gap-3 px-4 py-2 text-[15px] font-semibold text-encre hover:bg-doux"
+              >
+                <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${couleur}`}>
+                  <Icone width={18} height={18} />
+                </span>
+                <span className="mr-auto">
+                  {texte}
+                  <span className="block text-[13px] font-medium text-gris">{detail}</span>
+                </span>
+              </Link>
+            ))}
           <Link
             to="/mes-documents"
             className="flex min-h-14 items-center gap-3 px-4 py-2 text-[15px] font-semibold text-encre hover:bg-doux"

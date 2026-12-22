@@ -84,6 +84,10 @@ export default function Gabarit({
   const liens: Lien[] = admin
     ? [
         { vers: '/admin/planning', texte: 'Planning', icone: IconeCalendrier },
+        // Ses propres horaires, congés et acomptes (sur téléphone : depuis « Compte », la barre du bas est déjà pleine).
+        { vers: '/mon-planning', texte: 'Mon planning', icone: IconeCompte, mobile: false },
+        { vers: '/mes-conges', texte: 'Mes congés', icone: IconeSoleil, mobile: false },
+        { vers: '/mes-acomptes', texte: 'Mes acomptes', icone: IconeEuro, mobile: false },
         { vers: '/admin/employes', texte: 'Employés', icone: IconeEquipe },
         { vers: '/admin/conges', texte: 'Congés', icone: IconeSoleil, badge: enAttente },
         { vers: '/admin/acomptes', texte: 'Acomptes', icone: IconeEuro, badge: acomptesEnAttente },

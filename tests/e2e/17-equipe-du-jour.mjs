@@ -116,6 +116,38 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
   await ctx.close()
 }
 
+// ---------- L'admin voit son propre planning ----------
+{
+  const dbA = creerBase()
+  dbA.shifts.push({ id: 'sa', pause_minutes: 0, pause_debut: null, pause_fin: null, employe_id: 'A', debut: dbA.shifts[0].debut.replace(/T.*/, 'T07:00:00.000Z'), fin: dbA.shifts[0].debut.replace(/T.*/, 'T15:00:00.000Z'), note: null, cree_le: dbA.shifts[0].cree_le })
+  {
+    const { ctx, page } = await ouvrir(dbA, { width: 1280, height: 900 })
+    await connecter(page, 'admin@x.fr'); await page.waitForURL('**/admin/planning')
+    await page.getByRole('navigation').getByRole('link', { name: 'Mon planning' }).click(); await page.waitForURL('**/mon-planning')
+    const semaine = page.getByRole('region', { name: 'Cette semaine' })
+    await semaine.getByRole('button', { name: /de travail/ }).first().waitFor()
+    verif('admin (ordinateur) : lien « Mon planning » dans le menu', true)
+    verif('admin : voit seulement ses horaires (1 service, pas ceux de Léa)', (await semaine.getByRole('button', { name: /de travail/ }).count()) === 1)
+    await ctx.close()
+  }
+  {
+    const { ctx, page } = await ouvrir(dbA, TEL)
+    await connecter(page, 'admin@x.fr'); await page.waitForURL('**/admin/planning')
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Compte', exact: true }).click()
+    await page.getByRole('navigation', { name: 'Raccourcis' }).getByRole('link', { name: /Mon planning/ }).click()
+    verif('admin (téléphone) : « Mon planning » depuis Compte', await page.waitForURL('**/mon-planning').then(() => true, () => false))
+    await ctx.close()
+  }
+  {
+    const { ctx, page } = await ouvrir(dbA, TEL)
+    await connecter(page, 'lea@x.fr'); await page.waitForURL('**/mon-planning')
+    await page.goto(B + '/mon-compte')
+    await page.getByRole('navigation', { name: 'Raccourcis' }).waitFor()
+    verif('employé : pas de raccourci « Mon planning » en double', (await page.getByRole('navigation', { name: 'Raccourcis' }).getByRole('link', { name: /Mon planning/ }).count()) === 0)
+    await ctx.close()
+  }
+}
+
 await browser.close()
 console.log(`\n${ok} ok, ${ko} échec(s)`)
 process.exitCode = ko ? 1 : 0

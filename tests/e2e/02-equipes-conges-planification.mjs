@@ -132,7 +132,7 @@ const db = creerBase()
   verif('onglet traitées : 2 demandes', (await page.locator('main > ul > li').count()) === 2)
 
   // ---------- Admin : planning par équipe puis par employé ----------
-  await page.locator('header nav').getByRole('link', { name: 'Planning' }).click(); await page.waitForURL('**/admin/planning')
+  await page.locator('header nav').getByRole('link', { name: 'Planning', exact: true }).click(); await page.waitForURL('**/admin/planning')
   const lignesGrille = () => page.locator('tbody th[scope="row"]').allInnerTexts()
   await page.locator('tbody th[scope="row"]').first().waitFor()
   await page.getByLabel('Équipe', { exact: true }).selectOption({ label: 'Cuisine' })
@@ -159,6 +159,7 @@ const db = creerBase()
   verif('employé : carte « Congé … Accepté » sur le planning', await page.getByRole('link', { name: /Congé du 21 au 24 déc\..*Accepté/s }).waitFor({ timeout: 5000 }).then(() => true, () => false))
   // aller jusqu'à la semaine du congé (21 décembre 2026)
   const jourConge = page.getByRole('button', { name: /21 décembre : congé$/ })
+  await jourConge.waitFor({ timeout: 3000 }).catch(() => {}) // la semaine en cours peut déjà le contenir
   const sens = new Date() < new Date('2026-12-21T00:00') ? 'Semaine suivante' : 'Semaine précédente'
   for (let i = 0; i < 60 && !(await jourConge.count()); i++) {
     await page.getByRole('button', { name: sens }).click(); await page.waitForTimeout(200)
