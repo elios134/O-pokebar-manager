@@ -123,19 +123,28 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
   {
     const { ctx, page } = await ouvrir(dbA, { width: 1280, height: 900 })
     await connecter(page, 'admin@x.fr'); await page.waitForURL('**/admin/planning')
-    await page.getByRole('navigation').getByRole('link', { name: 'Mon planning' }).click(); await page.waitForURL('**/mon-planning')
+    await page.locator('header nav').getByRole('link', { name: 'Mon espace' }).click(); await page.waitForURL('**/mon-planning')
     const semaine = page.getByRole('region', { name: 'Cette semaine' })
     await semaine.getByRole('button', { name: /de travail/ }).first().waitFor()
-    verif('admin (ordinateur) : lien « Mon planning » dans le menu', true)
+    verif('admin (ordinateur) : lien « Mon espace » dans le menu', true)
     verif('admin : voit seulement ses horaires (1 service, pas ceux de Léa)', (await semaine.getByRole('button', { name: /de travail/ }).count()) === 1)
+    const onglets = page.getByRole('navigation', { name: 'Mon espace' })
+    verif('admin : onglets Planning / Congés / Acomptes', (await onglets.getByRole('link').allInnerTexts()).join(',') === 'Planning,Congés,Acomptes')
+    await onglets.getByRole('link', { name: 'Congés' }).click(); await page.waitForURL('**/mes-conges')
+    verif('admin : onglet Congés → ses congés', await page.getByRole('heading', { level: 1, name: 'Congés' }).waitFor({ timeout: 5000 }).then(() => true, () => false))
+    const allume = async () => (await page.locator('header nav').getByRole('link', { name: 'Mon espace' }).getAttribute('class')).includes('bg-marque-doux')
+    verif('admin : « Mon espace » reste allumé sur Congés', await allume())
+    await onglets.getByRole('link', { name: 'Acomptes' }).click(); await page.waitForURL('**/mes-acomptes')
+    verif('admin : onglet Acomptes → ses acomptes', await page.getByRole('heading', { level: 1, name: 'Acomptes' }).waitFor({ timeout: 5000 }).then(() => true, () => false) && (await allume()))
+    verif('admin : plus de liens séparés dans le menu', (await page.locator('header nav').getByRole('link', { name: /Mon planning|Mes congés|Mes acomptes/ }).count()) === 0)
     await ctx.close()
   }
   {
     const { ctx, page } = await ouvrir(dbA, TEL)
     await connecter(page, 'admin@x.fr'); await page.waitForURL('**/admin/planning')
     await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Compte', exact: true }).click()
-    await page.getByRole('navigation', { name: 'Raccourcis' }).getByRole('link', { name: /Mon planning/ }).click()
-    verif('admin (téléphone) : « Mon planning » depuis Compte', await page.waitForURL('**/mon-planning').then(() => true, () => false))
+    await page.getByRole('navigation', { name: 'Raccourcis' }).getByRole('link', { name: /Mon espace/ }).click()
+    verif('admin (téléphone) : « Mon espace » depuis Compte', await page.waitForURL('**/mon-planning').then(() => true, () => false))
     await ctx.close()
   }
   {
@@ -143,7 +152,8 @@ db.shifts.push(horaire('t1', 'K', 0, 11, 15), horaire('t2', 'L', 0, 9, 17), hora
     await connecter(page, 'lea@x.fr'); await page.waitForURL('**/mon-planning')
     await page.goto(B + '/mon-compte')
     await page.getByRole('navigation', { name: 'Raccourcis' }).waitFor()
-    verif('employé : pas de raccourci « Mon planning » en double', (await page.getByRole('navigation', { name: 'Raccourcis' }).getByRole('link', { name: /Mon planning/ }).count()) === 0)
+    verif('employé : pas de raccourci « Mon espace » ni d’onglets', (await page.getByRole('navigation', { name: 'Raccourcis' }).getByRole('link', { name: /Mon espace/ }).count()) === 0
+      && (await page.goto(B + '/mes-conges').then(() => page.getByRole('navigation', { name: 'Mon espace' }).count())) === 0)
     await ctx.close()
   }
 }

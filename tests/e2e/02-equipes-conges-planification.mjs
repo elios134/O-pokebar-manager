@@ -3,6 +3,16 @@ import { creerBase, brancher } from './faux-supabase.mjs'
 const B = process.env.ADRESSE ?? 'http://localhost:5180', CAP = process.argv[2] ?? 'tests/e2e/captures'
 let ok = 0, ko = 0
 const verif = (nom, cond) => { cond ? ok++ : ko++; console.log(cond ? '✔' : '✘', nom) }
+// Congé de test : un lundi au jeudi dans au moins 2 semaines (dans le même mois), pour ne jamais être dans le passé.
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const CONGE_DEBUT = (() => {
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 14)
+  while (d.getDay() !== 1 || new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3).getMonth() !== d.getMonth()) d.setDate(d.getDate() + 1)
+  return d
+})()
+const CONGE_FIN = new Date(CONGE_DEBUT.getFullYear(), CONGE_DEBUT.getMonth(), CONGE_DEBUT.getDate() + 3, 12)
+const moisCourt = new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(CONGE_DEBUT)
+const moisLong = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(CONGE_DEBUT)
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined })
 async function ouvrir(db, taille, sw = 'block', userAgent) {
   const ctx = await browser.newContext({ viewport: taille, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: sw, ...(userAgent ? { userAgent } : {}) })
@@ -55,7 +65,7 @@ const db = creerBase()
   verif('mes congés : vide au départ', (await page.getByText(/aucune demande de congé/).count()) === 1)
   await page.getByRole('button', { name: 'Demander un congé' }).click()
   const f = page.getByRole('dialog')
-  await f.getByLabel('Du').fill('2026-12-21'); await f.getByLabel('Au (inclus)').fill('2026-12-24')
+  await f.getByLabel('Du').fill(iso(CONGE_DEBUT)); await f.getByLabel('Au (inclus)').fill(iso(CONGE_FIN))
   verif('demande : 4 jours comptés', (await f.innerText()).includes('4 jours'))
   await f.getByLabel('Motif (facultatif)').fill('Noël')
   await page.screenshot({ path: `${CAP}/mob-demande-conge.png` })
@@ -156,15 +166,15 @@ const db = creerBase()
   const c = page.locator('main li', { hasText: 'Noël' }); await c.waitFor()
   verif('employé : congé « Accepté » + réponse visible', (await c.innerText()).includes('Accepté') && (await c.innerText()).includes('Bonnes fêtes'))
   await page.locator('header nav').getByRole('link', { name: 'Planning', exact: true }).click()
-  verif('employé : carte « Congé … Accepté » sur le planning', await page.getByRole('link', { name: /Congé du 21 au 24 déc\..*Accepté/s }).waitFor({ timeout: 5000 }).then(() => true, () => false))
-  // aller jusqu'à la semaine du congé (21 décembre 2026)
-  const jourConge = page.getByRole('button', { name: /21 décembre : congé$/ })
+  verif('employé : carte « Congé … Accepté » sur le planning', await page.getByRole('link', { name: new RegExp(`Congé du ${CONGE_DEBUT.getDate()} au ${CONGE_FIN.getDate()} ${moisCourt.replace('.', '\\.')}.*Accepté`, 's') }).waitFor({ timeout: 5000 }).then(() => true, () => false))
+  // aller jusqu'à la semaine du congé
+  const jourConge = page.getByRole('button', { name: new RegExp(`${CONGE_DEBUT.getDate()} ${moisLong} : congé$`) })
   await jourConge.waitFor({ timeout: 3000 }).catch(() => {}) // la semaine en cours peut déjà le contenir
-  const sens = new Date() < new Date('2026-12-21T00:00') ? 'Semaine suivante' : 'Semaine précédente'
+  const sens = 'Semaine suivante'
   for (let i = 0; i < 60 && !(await jourConge.count()); i++) {
     await page.getByRole('button', { name: sens }).click(); await page.waitForTimeout(200)
   }
-  verif('employé : congé visible dans la semaine du 21 décembre', (await jourConge.count()) === 1)
+  verif('employé : congé visible dans sa semaine', (await jourConge.count()) === 1)
   await page.screenshot({ path: `${CAP}/web-conge-calendrier.png` })
   await ctx.close()
 }

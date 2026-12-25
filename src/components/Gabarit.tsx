@@ -1,5 +1,5 @@
 import type { ReactNode, SVGProps } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { initiales } from '../lib/couleurs'
 import { useEnLigne } from '../lib/horsLigne'
@@ -26,6 +26,33 @@ interface Lien {
   badge?: number
   /** false : pas dans la barre du bas sur téléphone (trop de liens), seulement sur ordinateur. */
   mobile?: boolean
+  /** Autres pages où le lien reste allumé. */
+  aussi?: string[]
+}
+
+/** « Mon espace » de l'admin : ses propres horaires, congés et acomptes, en onglets. */
+const ESPACE = [
+  { vers: '/mon-planning', texte: 'Planning' },
+  { vers: '/mes-conges', texte: 'Congés' },
+  { vers: '/mes-acomptes', texte: 'Acomptes' },
+]
+
+function OngletsEspace() {
+  return (
+    <nav aria-label="Mon espace" className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-doux p-1 md:max-w-md">
+      {ESPACE.map((o) => (
+        <NavLink
+          key={o.vers}
+          to={o.vers}
+          className={({ isActive }) =>
+            `flex h-10 items-center justify-center rounded-xl text-sm ${isActive ? 'bg-carte font-semibold text-encre shadow-sm' : 'font-medium text-gris'}`
+          }
+        >
+          {o.texte}
+        </NavLink>
+      ))}
+    </nav>
+  )
 }
 
 const lienHaut = ({ isActive }: { isActive: boolean }) =>
@@ -80,14 +107,20 @@ export default function Gabarit({
   const cuisine = accesCuisine(profil?.role)
   const alertesCuisine = useAlertesCuisine(cuisine, admin)
   const enLigne = useEnLigne()
+  const { pathname } = useLocation()
+  const dansEspace = admin && ESPACE.some((o) => o.vers === pathname)
 
   const liens: Lien[] = admin
     ? [
         { vers: '/admin/planning', texte: 'Planning', icone: IconeCalendrier },
         // Ses propres horaires, congés et acomptes (sur téléphone : depuis « Compte », la barre du bas est déjà pleine).
-        { vers: '/mon-planning', texte: 'Mon planning', icone: IconeCompte, mobile: false },
-        { vers: '/mes-conges', texte: 'Mes congés', icone: IconeSoleil, mobile: false },
-        { vers: '/mes-acomptes', texte: 'Mes acomptes', icone: IconeEuro, mobile: false },
+        {
+          vers: '/mon-planning',
+          texte: 'Mon espace',
+          icone: IconeCompte,
+          mobile: false,
+          aussi: ['/mes-conges', '/mes-acomptes'],
+        },
         { vers: '/admin/employes', texte: 'Employés', icone: IconeEquipe },
         { vers: '/admin/conges', texte: 'Congés', icone: IconeSoleil, badge: enAttente },
         { vers: '/admin/acomptes', texte: 'Acomptes', icone: IconeEuro, badge: acomptesEnAttente },
@@ -115,7 +148,11 @@ export default function Gabarit({
         </div>
         <nav className="flex flex-col gap-1">
           {liens.map((l) => (
-            <NavLink key={l.vers} to={l.vers} className={lienHaut}>
+            <NavLink
+              key={l.vers}
+              to={l.vers}
+              className={({ isActive }) => lienHaut({ isActive: isActive || !!l.aussi?.includes(pathname) })}
+            >
               <l.icone width={18} height={18} />
               <span className="mr-auto">{l.texte}</span>
               <Pastille n={l.badge} />
@@ -185,6 +222,7 @@ export default function Gabarit({
             </span>
             {actions && <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">{actions}</div>}
           </div>
+          {dansEspace && <OngletsEspace />}
           {children}
         </main>
       </div>
