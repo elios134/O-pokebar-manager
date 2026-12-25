@@ -21,6 +21,8 @@ export default function OngletCompteurs({
   const [corrections, setCorrections] = useState<Correction[]>([])
   const [choisi, setChoisi] = useState<string | null>(null)
   const [message, setMessage] = useState<TypeMessage | null>(null)
+  // Correction en cours de saisie : le nouveau solde s'affiche avant de valider.
+  const [apercu, setApercu] = useState<number | null>(null)
 
   const charger = useCallback(
     () =>
@@ -66,6 +68,7 @@ export default function OngletCompteurs({
                 {actifs.map((e) => {
                   const s = soldeDe(e.id)
                   if (!s) return null
+                  const futur = choisi === e.id && apercu ? Number(s.restant) + apercu : null
                   return (
                     <tr key={e.id} className={`border-t border-ligne ${choisi === e.id ? 'bg-marque-doux' : ''}`}>
                       <th scope="row" className="px-3 py-2.5 text-left font-bold">
@@ -76,14 +79,25 @@ export default function OngletCompteurs({
                       <td className="px-3 py-2.5">{texteJours(-s.pris)}</td>
                       <td className="px-3 py-2.5">{Number(s.corrections) ? texteJours(s.corrections, true) : '—'}</td>
                       <td
-                        className={`px-3 py-2.5 font-extrabold ${Number(s.restant) < 0 ? 'text-alerte-texte' : 'text-ok-texte'}`}
+                        className={`px-3 py-2.5 font-extrabold whitespace-nowrap ${Number(futur ?? s.restant) < 0 ? 'text-alerte-texte' : 'text-ok-texte'}`}
                       >
-                        {texteJours(s.restant)}
+                        {futur === null ? (
+                          texteJours(s.restant)
+                        ) : (
+                          <span
+                            aria-label={`Restant : ${texteJours(s.restant)}, après correction ${texteJours(futur)}`}
+                          >
+                            <s className="font-semibold text-gris">{texteJours(s.restant)}</s> → {texteJours(futur)}
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-2.5 text-right">
                         <button
                           type="button"
-                          onClick={() => setChoisi(e.id)}
+                          onClick={() => {
+                            setChoisi(e.id)
+                            setApercu(null)
+                          }}
                           aria-label={`Corriger le solde de ${e.prenom} ${e.nom}`}
                           className="h-9 rounded-lg border border-ligne-forte bg-carte px-3 text-[13px] font-bold hover:bg-fond"
                         >
@@ -109,7 +123,11 @@ export default function OngletCompteurs({
           profil={p}
           solde={soldeDe(p.id)!}
           corrections={corrections.filter((c) => c.employe_id === p.id)}
-          onFermer={() => setChoisi(null)}
+          onFermer={() => {
+            setChoisi(null)
+            setApercu(null)
+          }}
+          onApercu={setApercu}
           onModifie={(texte, profilModifie) => {
             setMessage({ type: 'ok', texte })
             if (profilModifie) onProfilsModifies()
@@ -127,6 +145,7 @@ function PanneauCorrection({
   solde,
   corrections,
   onFermer,
+  onApercu,
   onModifie,
   onErreur,
 }: {
@@ -134,6 +153,7 @@ function PanneauCorrection({
   solde: Solde
   corrections: Correction[]
   onFermer: () => void
+  onApercu: (jours: number | null) => void
   onModifie: (texte: string, profilModifie?: boolean) => void
   onErreur: (texte: string) => void
 }) {
@@ -143,6 +163,12 @@ function PanneauCorrection({
   const [depuis, setDepuis] = useState(solde.depuis)
   const [envoi, setEnvoi] = useState(false)
   const valeur = lireJours(jours)
+  const restant = Number(solde.restant)
+  const futur = valeur ? restant + valeur : null
+
+  useEffect(() => {
+    onApercu(valeur || null)
+  }, [valeur, onApercu])
 
   async function ajouter(e: FormEvent) {
     e.preventDefault()
@@ -233,6 +259,21 @@ function PanneauCorrection({
             className={champ}
           />
         </label>
+        {futur !== null && (
+          <div
+            role="status"
+            aria-label="Aperçu du nouveau solde"
+            className="flex items-center gap-2 rounded-xl border border-dashed border-marque bg-marque-doux px-3 py-2.5 text-sm text-marque-texte"
+          >
+            <span className="mr-auto">
+              Après validation
+              <span className="block text-xs">pas encore enregistré</span>
+            </span>
+            <span className="text-gris line-through">{texteJours(restant)}</span>
+            <span aria-hidden="true">→</span>
+            <b className={`text-base ${futur < 0 ? 'text-alerte-texte' : ''}`}>{texteJours(futur)}</b>
+          </div>
+        )}
         {jours && valeur === null && (
           <p className="text-sm font-semibold text-alerte-texte">Nombre de jours invalide (ex. : 2,5 ou -1,25).</p>
         )}
@@ -268,9 +309,23 @@ function PanneauCorrection({
               </button>
             </li>
           ))}
+          {futur !== null && (
+            <li className="flex gap-2 rounded-lg border border-dashed border-marque bg-marque-doux px-2 py-1 text-marque-texte">
+              <span className="mr-auto">
+                {motif.trim() || 'Nouvelle correction'} <span className="text-xs">· pas encore enregistrée</span>
+              </span>
+              <b>{texteJours(valeur!, true)}</b>
+            </li>
+          )}
           <li className="flex gap-2 border-t border-ligne pt-1.5 font-extrabold">
             <span className="mr-auto">Restant</span>
-            {texteJours(solde.restant)}
+            {futur === null ? (
+              texteJours(solde.restant)
+            ) : (
+              <span>
+                <s className="font-semibold text-gris">{texteJours(solde.restant)}</s> → {texteJours(futur)}
+              </span>
+            )}
           </li>
         </ul>
       </div>
